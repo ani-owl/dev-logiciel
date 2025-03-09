@@ -82,7 +82,11 @@ public class ImageInitializationService {
             byte[] imageData = Files.readAllBytes(imagePath);
             String imageName = imagePath.getFileName().toString();
             
-            Image image = new Image(imageName, imageData);
+            // Calculate descriptors
+            String hueSaturationHistogram = ImageCalc.calculateHueSaturationHistogram(imageData);
+            String rgbHistogram = ImageCalc.calculateRgbHistogram(imageData);
+
+            Image image = new Image(imageName, imageData, hueSaturationHistogram, rgbHistogram);
             imageDao.create(image);
         } catch (IOException e) {
             // Log the error but continue processing other images

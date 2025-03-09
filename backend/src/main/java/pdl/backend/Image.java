@@ -31,6 +31,14 @@ public class Image {
   @Column(nullable = false)
   private byte[] data;
 
+  @Lob
+  @Column(name = "hue_saturation", nullable = false)
+  private String hueSaturationHistogram;
+
+  @Lob
+  @Column(name = "rgb_hist", nullable = false)
+  private String rgbHistogram;
+
   // Ajoutez un champ statique count pour suivre le nombre d'images
   private static Long count = 0L;
 
@@ -40,11 +48,13 @@ public class Image {
     count++;
   }
 
-  public Image(final String name, final byte[] data) {
+  public Image(final String name, final byte[] data, final String hueSaturationHistogram, final String rgbHistogram) {
     this.name = name;
     this.data = data;
     this.size = (long) data.length;  // Taille de l'image
     this.format = name.substring(name.lastIndexOf(".") + 1);
+    this.hueSaturationHistogram = hueSaturationHistogram;
+    this.rgbHistogram = rgbHistogram;
     count++;
   }
 
@@ -86,6 +96,22 @@ public class Image {
 
   public void setFormat(String format) {
     this.format = format;
+  }
+
+  public String getHueSaturationHistogram() {
+    return hueSaturationHistogram;
+  }
+
+  public void setHueSaturationHistogram(String hueSaturationHistogram) {
+    this.hueSaturation = hueSaturationHistogram;
+  }
+
+  public String getRgbHistogram() {
+    return rgbHistogram;
+  }
+
+  public void setRgbHistogram(String rgbHistogram) {
+    this.rgbHistogram = rgbHistogram;
   }
 
   // Méthodes pour accéder et réinitialiser le compteur

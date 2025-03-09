@@ -118,8 +118,12 @@ public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, Redi
         Path path = Paths.get("images", file.getOriginalFilename());
         Files.write(path, file.getBytes()); // Enregistrer le fichier sur le serveur
 
+         // Calculate descriptors
+         String hueSaturationHistogram = ImageCalc.calculateHueSaturationHistogram(file.getBytes());
+         String rgbHistogram = ImageCalc.calculateRgbHistogram(file.getBytes());
+ 
         // Créer l'image et la sauvegarder dans la base de données
-        Image image = new Image(file.getOriginalFilename(), file.getBytes());
+        Image image = new Image(file.getOriginalFilename(), file.getBytes(), hueSaturationHistogram, rgbHistogram);
         imageDao.create(image);
     } catch (IOException e) {
         return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);

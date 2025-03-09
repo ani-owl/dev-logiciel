@@ -25,7 +25,11 @@ public class ImageDao implements Dao<Image> {
         try {
             if (imgFile.exists()) {  // Vérification ajoutée ici
                 byte[] fileContent = Files.readAllBytes(imgFile.getFile().toPath());
-                Image img = new Image("test.jpg", fileContent);
+
+                String hueSaturationHistogram = ImageCalc.calculateHueSaturationHistogram(fileContent);
+                String rgbHistogram = ImageCalc.calculateRgbHistogram(fileContent);
+
+                Image img = new Image("test.jpg", fileContent, hueSaturationHistogram, rgbHistogram);
                 imageRepository.save(img);
             } else {
                 System.err.println("Warning: test.jpg not found in classpath.");
