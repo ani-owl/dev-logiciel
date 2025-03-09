@@ -3,6 +3,15 @@ package pdl.backend;
 import java.io.IOException;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;      
+import java.util.HashSet;   
+import java.util.Arrays;    
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.Files;
+import java.io.IOException;
+
+
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -34,57 +43,109 @@ public class ImageController {
     this.imageDao = imageDao;
   }
 
-  @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = MediaType.IMAGE_JPEG_VALUE)
-  public ResponseEntity<?> getImage(@PathVariable("id") long id) {
-
+  @RequestMapping(value = "/images/{id}", method = RequestMethod.GET, produces = { 
+    MediaType.IMAGE_JPEG_VALUE, 
+    MediaType.IMAGE_PNG_VALUE, 
+    MediaType.IMAGE_GIF_VALUE, 
+    "image/bmp" 
+})
+public ResponseEntity<?> getImage(@PathVariable("id") long id) {
     Optional<Image> image = imageDao.retrieve(id);
 
     if (image.isPresent()) {
-      return ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(image.get().getData());
+        String fileExtension = image.get().getName().substring(image.get().getName().lastIndexOf("."));
+        MediaType mediaType = getMediaTypeFromExtension(fileExtension);
+        return ResponseEntity.ok().contentType(mediaType).body(image.get().getData());
+    } else {
+        return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
     }
-    return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+}
+
+
+
+private MediaType getMediaTypeFromExtension(String filename) {
+    int lastDotIndex = filename.lastIndexOf(".");
+    if (lastDotIndex == -1 || lastDotIndex == filename.length() - 1) {
+        return MediaType.APPLICATION_OCTET_STREAM; // Format inconnu
+    }
+
+    String extension = filename.substring(lastDotIndex).toLowerCase();
+    switch (extension) {
+        case ".jpg":
+        case ".jpeg":
+            return MediaType.IMAGE_JPEG;
+        case ".png":
+            return MediaType.IMAGE_PNG;
+        case ".gif":
+            return MediaType.IMAGE_GIF;
+        case ".bmp":
+            return MediaType.valueOf("image/bmp");
+        default:
+            return MediaType.APPLICATION_OCTET_STREAM;
+    }
   }
 
+
+ 
   @RequestMapping(value = "/images/{id}", method = RequestMethod.DELETE)
   public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
-
-    Optional<Image> image = imageDao.retrieve(id);
-
-    if (image.isPresent()) {
-      imageDao.delete(image.get());
-      return new ResponseEntity<>("Image id=" + id + " deleted.", HttpStatus.OK);
-    }
-    return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+      Optional<Image> image = imageDao.retrieve(id);
+  
+      if (image.isPresent()) {
+          imageDao.delete(image.get());
+          return new ResponseEntity<>("Image id=" + id + " deleted.", HttpStatus.OK);
+      } else {
+          return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+      }
   }
-
-  @RequestMapping(value = "/images", method = RequestMethod.POST)
-  public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
-
+  
+@RequestMapping(value = "/images", method = RequestMethod.POST)
+public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
     String contentType = file.getContentType();
-    if (!contentType.equals(MediaType.IMAGE_JPEG.toString())) {
-      return new ResponseEntity<>("Only JPEG file format supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    Set<String> supportedImageTypes = new HashSet<>(Arrays.asList(
+        MediaType.IMAGE_JPEG_VALUE, 
+        MediaType.IMAGE_PNG_VALUE, 
+        MediaType.IMAGE_GIF_VALUE, 
+        "image/bmp"
+    ));
+
+    if (!supportedImageTypes.contains(contentType)) {
+        return new ResponseEntity<>("Only JPEG, PNG, GIF, BMP file formats are supported", HttpStatus.UNSUPPORTED_MEDIA_TYPE);
     }
 
     try {
-      imageDao.create(new Image(file.getOriginalFilename(), file.getBytes()));
+        // Sauvegarder l'image dans un dossier physique (par exemple, /images)
+        Path path = Paths.get("images", file.getOriginalFilename());
+        Files.write(path, file.getBytes()); // Enregistrer le fichier sur le serveur
+
+        // Créer l'image et la sauvegarder dans la base de données
+        Image image = new Image(file.getOriginalFilename(), file.getBytes());
+        imageDao.create(image);
     } catch (IOException e) {
-      return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
+        return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
     }
     return new ResponseEntity<>("Image uploaded", HttpStatus.OK);
-  }
+}
+
+  
 
   @RequestMapping(value = "/images", method = RequestMethod.GET, produces = "application/json")
   @ResponseBody
   public ArrayNode getImageList() {
-    List<Image> images = imageDao.retrieveAll();
-    ArrayNode nodes = mapper.createArrayNode();
-    for (Image image : images) {
-      ObjectNode objectNode = mapper.createObjectNode();
-      objectNode.put("id", image.getId());
-      objectNode.put("name", image.getName());
-      nodes.add(objectNode);
-    }
-    return nodes;
+      List<Image> images = imageDao.retrieveAll();
+      ArrayNode nodes = mapper.createArrayNode();
+      for (Image image : images) {
+          ObjectNode objectNode = mapper.createObjectNode();
+          objectNode.put("id", image.getId());
+          objectNode.put("name", image.getName());
+          objectNode.put("size", image.getSize());  // Taille de l'image
+          objectNode.put("format", image.getFormat());  // Format de l'image
+          nodes.add(objectNode);
+      }
+      return nodes;
   }
+  
+
+
 
 }

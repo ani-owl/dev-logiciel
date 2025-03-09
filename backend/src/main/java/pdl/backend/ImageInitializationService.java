@@ -24,10 +24,14 @@ public class ImageInitializationService {
         Arrays.asList(".jpg", ".jpeg", ".png", ".gif", ".bmp")
     );
 
+  
+
+
     @Autowired
     public ImageInitializationService(ImageDao imageDao) {
         this.imageDao = imageDao;
     }
+
 
     @EventListener(ApplicationReadyEvent.class)
     public void initializeImagesFromDirectory() throws ImageInitializationException {
@@ -40,10 +44,16 @@ public class ImageInitializationService {
         }
 
         // Check if images directory is actually a directory
-        if (!Files.isDirectory(imagesDirectoryPath)) {
-            throw new ImageInitializationException("The 'images' path is not a directory.");
+        
+        
+        if (!Files.exists(imagesDirectoryPath)) {
+            try {
+                Files.createDirectories(imagesDirectoryPath);
+            } catch (IOException e) {
+                throw new ImageInitializationException("Failed to create 'images' directory: " + e.getMessage());
+            }
         }
-
+       
         try {
             // List and process image files
             Files.list(imagesDirectoryPath)
@@ -58,9 +68,10 @@ public class ImageInitializationService {
      * Check if the file is an image based on file extension
      */
     private boolean isImageFile(Path filePath) {
-        String fileName = filePath.getFileName().toString();
-        String extension = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
+         String fileName = filePath.getFileName().toString();
+         String extension = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
         return SUPPORTED_IMAGE_EXTENSIONS.contains(extension);
+
     }
 
     /**
