@@ -1,4 +1,4 @@
-package pdl.backend;
+package pdl.backend; 
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -7,8 +7,12 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
-import jakarta.persistence.*;
+import jakarta.persistence.*; 
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import javax.imageio.ImageIO;
 
 @Entity
 @Table(name = "images")
@@ -22,7 +26,7 @@ public class Image {
   private String name;
 
   @Column(nullable = false)
-  private Long size;
+  private String size;  // Taille en pixels "largeur x hauteur"
 
   @Column(nullable = false)
   private String format;
@@ -39,23 +43,32 @@ public class Image {
   @Column(name = "rgb_hist", nullable = false)
   private String rgbHistogram;
 
-  // Ajoutez un champ statique count pour suivre le nombre d'images
   private static Long count = 0L;
 
-  // Default constructor required by JPA
   public Image() {
-    // Incrémentez le compteur chaque fois qu'une image est créée
     count++;
   }
 
   public Image(final String name, final byte[] data, final String hueSaturationHistogram, final String rgbHistogram) {
     this.name = name;
     this.data = data;
-    this.size = (long) data.length;  // Taille de l'image
+    this.size = calculateImageSize(data); // Calcule taille en pixels
     this.format = name.substring(name.lastIndexOf(".") + 1);
     this.hueSaturationHistogram = hueSaturationHistogram;
     this.rgbHistogram = rgbHistogram;
     count++;
+  }
+
+  private String calculateImageSize(byte[] imageData) {
+    try {
+      BufferedImage bufferedImage = ImageIO.read(new ByteArrayInputStream(imageData));
+      if (bufferedImage != null) {
+        return bufferedImage.getWidth() + "x" + bufferedImage.getHeight();
+      }
+    } catch (IOException e) {
+      return "Unknown";
+    }
+    return "Unknown";
   }
 
   public Long getId() {
@@ -80,13 +93,14 @@ public class Image {
 
   public void setData(byte[] data) {
     this.data = data;
+    this.size = calculateImageSize(data); // Recalculer la taille
   }
 
-  public Long getSize() {
+  public String getSize() {
     return size;
   }
 
-  public void setSize(Long size) {
+  public void setSize(String size) {
     this.size = size;
   }
 
@@ -103,7 +117,7 @@ public class Image {
   }
 
   public void setHueSaturationHistogram(String hueSaturationHistogram) {
-    this.hueSaturation = hueSaturationHistogram;
+    this.hueSaturationHistogram = hueSaturationHistogram;
   }
 
   public String getRgbHistogram() {
@@ -114,7 +128,6 @@ public class Image {
     this.rgbHistogram = rgbHistogram;
   }
 
-  // Méthodes pour accéder et réinitialiser le compteur
   public static Long getCount() {
     return count;
   }

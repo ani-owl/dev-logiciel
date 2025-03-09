@@ -10,6 +10,10 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.Files;
 import java.io.IOException;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import javax.imageio.ImageIO;
 
 
 
@@ -131,25 +135,37 @@ public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, Redi
     return new ResponseEntity<>("Image uploaded", HttpStatus.OK);
 }
 
-  
 
   @RequestMapping(value = "/images", method = RequestMethod.GET, produces = "application/json")
   @ResponseBody
   public ArrayNode getImageList() {
       List<Image> images = imageDao.retrieveAll();
       ArrayNode nodes = mapper.createArrayNode();
+      
       for (Image image : images) {
           ObjectNode objectNode = mapper.createObjectNode();
           objectNode.put("id", image.getId());
           objectNode.put("name", image.getName());
-          objectNode.put("size", image.getSize());  // Taille de l'image
-          objectNode.put("format", image.getFormat());  // Format de l'image
+          objectNode.put("type", getMediaTypeFromExtension(image.getName()).toString());
+          
+          // Lire les dimensions de l’image
+          try {
+              BufferedImage bufferedImage = ImageIO.read(new ByteArrayInputStream(image.getData()));
+              if (bufferedImage != null) {
+                  int width = bufferedImage.getWidth();
+                  int height = bufferedImage.getHeight();
+                  objectNode.put("size", width + "x" + height);
+              } else {
+                  objectNode.put("size", "Unknown");
+              }
+          } catch (IOException e) {
+              objectNode.put("size", "Error reading size");
+          }
+  
           nodes.add(objectNode);
       }
       return nodes;
   }
   
-
-
 
 }
