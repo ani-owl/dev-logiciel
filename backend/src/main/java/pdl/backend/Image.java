@@ -4,11 +4,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
-import jakarta.persistence.*;
-
+import jakarta.persistence.Transient;
 
 @Entity
 @Table(name = "images")
@@ -27,9 +29,9 @@ public class Image {
   @Column(nullable = false)
   private String format;
 
-  @Lob
-  @Column(nullable = false)
-  private byte[] data;
+  // @Lob
+  // @Column(nullable = false)
+  // private byte[] data;
 
   @Lob
   @Column(name = "hue_saturation", nullable = false)
@@ -38,6 +40,9 @@ public class Image {
   @Lob
   @Column(name = "rgb_hist", nullable = false)
   private String rgbHistogram;
+
+  @Transient
+  private double distance;
 
   // Ajoutez un champ statique count pour suivre le nombre d'images
   private static Long count = 0L;
@@ -50,7 +55,7 @@ public class Image {
 
   public Image(final String name, final byte[] data, final String hueSaturationHistogram, final String rgbHistogram) {
     this.name = name;
-    this.data = data;
+    //this.data = data;
     this.size = (long) data.length;  // Taille de l'image
     this.format = name.substring(name.lastIndexOf(".") + 1);
     this.hueSaturationHistogram = hueSaturationHistogram;
@@ -74,13 +79,13 @@ public class Image {
     this.name = name;
   }
 
-  public byte[] getData() {
-    return data;
-  }
+  // public byte[] getData() {
+  //   return data;
+  // }
 
-  public void setData(byte[] data) {
-    this.data = data;
-  }
+  // public void setData(byte[] data) {
+  //   this.data = data;
+  // }
 
   public Long getSize() {
     return size;
@@ -103,7 +108,7 @@ public class Image {
   }
 
   public void setHueSaturationHistogram(String hueSaturationHistogram) {
-    this.hueSaturation = hueSaturationHistogram;
+    this.hueSaturationHistogram = hueSaturationHistogram;
   }
 
   public String getRgbHistogram() {
@@ -112,6 +117,14 @@ public class Image {
 
   public void setRgbHistogram(String rgbHistogram) {
     this.rgbHistogram = rgbHistogram;
+  }
+
+  public void setDistance(double distance) {
+    this.distance = distance;
+  }
+
+  public double getDistance() {
+    return distance;
   }
 
   // Méthodes pour accéder et réinitialiser le compteur

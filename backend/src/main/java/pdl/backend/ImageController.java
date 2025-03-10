@@ -1,34 +1,22 @@
 package pdl.backend;
 
-import java.io.IOException;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;      
-import java.util.HashSet;   
-import java.util.Arrays;    
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.Files;
-import java.io.IOException;
-
-
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.*;
 
 @RestController
 public class ImageController {
@@ -148,6 +136,16 @@ public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, Redi
       }
       return nodes;
   }
+  @GetMapping("/images/similar")
+      public List<Image> SimilarImages(@RequestParam("id") long id, @RequestParam("N") int N, @RequestParam("descriptor") String descriptor) {
+          Optional<Image> targetImage = imageDao.retrieve(id);
+  
+          if (targetImage.isPresent()) {
+              return imageDao.similarity(targetImage.get(), N, descriptor);
+          } else {
+              throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Image not found");
+          }
+      }
   
 
 
