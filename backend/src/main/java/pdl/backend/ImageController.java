@@ -66,7 +66,6 @@ public ResponseEntity<?> getImage(@PathVariable("id") long id) {
 }
 
 
-
 private MediaType getMediaTypeFromExtension(String filename) {
     int lastDotIndex = filename.lastIndexOf(".");
     if (lastDotIndex == -1 || lastDotIndex == filename.length() - 1) {
@@ -88,8 +87,6 @@ private MediaType getMediaTypeFromExtension(String filename) {
             return MediaType.APPLICATION_OCTET_STREAM;
     }
   }
-
-
  
   @RequestMapping(value = "/images/{id}", method = RequestMethod.DELETE)
   public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
@@ -105,7 +102,16 @@ private MediaType getMediaTypeFromExtension(String filename) {
   
 @RequestMapping(value = "/images", method = RequestMethod.POST)
 public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
+    
+
+    if (file == null || file.isEmpty()) {
+        return new ResponseEntity<>("File is missing or does not exist.", HttpStatus.BAD_REQUEST);
+    }
+     
+    //type du file 
     String contentType = file.getContentType();
+    
+    //formats supportes 
     Set<String> supportedImageTypes = new HashSet<>(Arrays.asList(
         MediaType.IMAGE_JPEG_VALUE, 
         MediaType.IMAGE_PNG_VALUE, 
@@ -118,8 +124,18 @@ public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, Redi
     }
 
     try {
-        // Sauvegarder l'image dans un dossier physique (par exemple, /images)
-        Path path = Paths.get("images", file.getOriginalFilename());
+        // Sauvegarder l'image dans un dossier physique (/images)
+        Path directoryPath = Paths.get("images");
+        if (!Files.exists(directoryPath)) {
+            Files.createDirectories(directoryPath);  // Crée le répertoire
+        }
+
+        // Vérifier si le fichier existe déjà sur le serveur
+        Path path = Paths.get(directoryPath.toString(), file.getOriginalFilename());
+        if (Files.exists(path)) {
+            return new ResponseEntity<>("File already exists.", HttpStatus.CONFLICT);
+        }
+
         Files.write(path, file.getBytes()); // Enregistrer le fichier sur le serveur
 
          // Calculate descriptors
@@ -132,7 +148,7 @@ public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, Redi
     } catch (IOException e) {
         return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
     }
-    return new ResponseEntity<>("Image uploaded", HttpStatus.OK);
+    return new ResponseEntity<>("Image uploaded", HttpStatus.CREATED);
 }
 
 
