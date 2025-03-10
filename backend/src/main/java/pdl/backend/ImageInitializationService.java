@@ -13,6 +13,10 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import javax.imageio.ImageIO;
+
 
 @Service
 public class ImageInitializationService {
@@ -81,19 +85,25 @@ public class ImageInitializationService {
         try {
             byte[] imageData = Files.readAllBytes(imagePath);
             String imageName = imagePath.getFileName().toString();
-            
+    
+            // Vérification si l'image peut être lue
+            BufferedImage testImage = ImageIO.read(new ByteArrayInputStream(imageData));
+            if (testImage == null) {
+                System.err.println("Skipping invalid image file: " + imageName);
+                return; // Ne pas insérer d'image invalide dans la BD
+            }
+    
             // Calculate descriptors
             String hueSaturationHistogram = ImageCalc.calculateHueSaturationHistogram(imageData);
             String rgbHistogram = ImageCalc.calculateRgbHistogram(imageData);
-
+    
             Image image = new Image(imageName, imageData, hueSaturationHistogram, rgbHistogram);
             imageDao.create(image);
         } catch (IOException e) {
-            // Log the error but continue processing other images
             System.err.println("Could not read image file: " + imagePath + " - " + e.getMessage());
         }
     }
-
+    
     /**
      * Custom exception for image initialization errors
      */

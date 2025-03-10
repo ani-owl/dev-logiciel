@@ -14,6 +14,9 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import javax.imageio.ImageIO;
+import java.util.ArrayList;
+import java.util.Comparator;
+
 
 
 
@@ -185,4 +188,61 @@ public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, Redi
   }
   
 
+  @RequestMapping(value = "/images/{id}/similar", method = RequestMethod.GET, produces = "application/json")
+  public ResponseEntity<?> getSimilarImages(
+      @PathVariable("id") long id,
+      @RequestParam("number") int number,
+      @RequestParam("descriptor") String descriptor) {
+  
+      // si un parametre n est pas valide on renvoiel'err  600
+      if (descriptor == null || descriptor.isEmpty()) {
+          return new ResponseEntity<>("Le paramètre 'descriptor' est manquant ou invalide.\n", HttpStatus.valueOf(600)); // Utilisation du code d'erreur 600
+      }
+  
+      // on verifie si le descripteur est  valide
+      if (!"hue".equals(descriptor) && !"rgb".equals(descriptor)) {
+          return new ResponseEntity<>("Descripteur invalide. Utilisez 'hue' ou 'rgb'.\n", HttpStatus.BAD_REQUEST);
+      }
+  
+      // on recupere l'imaged e ref 
+      Optional<Image> imageOpt = imageDao.retrieve(id);
+      if (!imageOpt.isPresent()) {
+          return new ResponseEntity<>("Image non trouvée.\n", HttpStatus.NOT_FOUND);
+      }
+  
+      Image referenceImage = imageOpt.get();
+      String referenceDescriptor = "hue".equals(descriptor) ? referenceImage.getHueSaturationHistogram() : referenceImage.getRgbHistogram();
+  
+      // Récupérer toutes les images
+      List<Image> allImages = imageDao.retrieveAll();
+      List<SimilarImage> similarImages = new ArrayList<>();
+  
+      // Comparer l'image  avec les autres images
+      for (Image img : allImages) {
+          if (img.getId() != referenceImage.getId()) {
+              String imgDescriptor = "hue".equals(descriptor) ? img.getHueSaturationHistogram() : img.getRgbHistogram();
+              double distance = ImageCalc.calculateEuclideanDistance(referenceDescriptor, imgDescriptor);
+              similarImages.add(new SimilarImage(img.getId(), img.getName(), distance));
+          }
+      }
+  
+      // Trier les images par distance croissante
+      similarImages.sort(Comparator.comparingDouble(SimilarImage::getDistance));
+  
+      // Limiter le nombre d'images retournees
+      similarImages = similarImages.subList(0, Math.min(number, similarImages.size()));
+  
+      // la réponse JSON
+      ArrayNode responseArray = mapper.createArrayNode();
+      for (SimilarImage simImg : similarImages) {
+          ObjectNode objectNode = mapper.createObjectNode();
+          objectNode.put("id", simImg.getId());
+          objectNode.put("name", simImg.getName());
+          objectNode.put("distance", simImg.getDistance());
+          responseArray.add(objectNode);
+      }
+  
+      return ResponseEntity.ok(responseArray);
+  }
+  
 }
