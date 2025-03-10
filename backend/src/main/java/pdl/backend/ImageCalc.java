@@ -56,6 +56,7 @@ public class ImageCalc {
     public static double euclidHistDistance(String hist1, String hist2) {
         String[] hist1Val = hist1.split(",");
         String[] hist2Val = hist2.split(",");
+
         double distance = 0.0;
 
         for (int i = 0; i < hist1Val.length; i++) {
