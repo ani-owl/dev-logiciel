@@ -1,7 +1,11 @@
 {
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
-  ]
+  "extends": "@vue/tsconfig/tsconfig.dom.json", // Si cette ligne existe
+  "include": ["src/**/*"],
+  "compilerOptions": {
+    "target": "ES2015", // Modifier cette ligne ou l'ajouter si elle n'existe pas
+    "module": "ESNext",
+    "lib": ["ES2015", "DOM", "DOM.Iterable"],
+    "moduleResolution": "node",
+    // Gardez les autres options existantes
+  }
 }

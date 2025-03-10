@@ -25,6 +25,12 @@ const routes: Array<RouteRecordRaw> = [
     name: "upload",
     component: () => import("./components/Upload.vue"),
     props: true
+  },
+  {
+    path: "/similarity",
+    name: "similarity",
+    component: () => import("./components/Similarity.vue"),
+    props: true
   }
 ];
 
