@@ -1,4 +1,4 @@
-package pdl.backend;
+package pdl.backend; 
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -24,14 +24,14 @@ public class Image {
   private String name;
 
   @Column(nullable = false)
-  private Long size;
+  private String size;  // Taille en pixels "largeur x hauteur"
 
   @Column(nullable = false)
   private String format;
 
   // @Lob
   // @Column(nullable = false)
-  // private byte[] data;
+   private byte[] data;
 
   @Lob
   @Column(name = "hue_saturation", nullable = false)
@@ -47,20 +47,30 @@ public class Image {
   // Ajoutez un champ statique count pour suivre le nombre d'images
   private static Long count = 0L;
 
-  // Default constructor required by JPA
   public Image() {
-    // Incrémentez le compteur chaque fois qu'une image est créée
     count++;
   }
 
   public Image(final String name, final byte[] data, final String hueSaturationHistogram, final String rgbHistogram) {
     this.name = name;
-    //this.data = data;
-    this.size = (long) data.length;  // Taille de l'image
+    this.data = data;
+    this.size = calculateImageSize(data); // Calcule taille en pixels
     this.format = name.substring(name.lastIndexOf(".") + 1);
     this.hueSaturationHistogram = hueSaturationHistogram;
     this.rgbHistogram = rgbHistogram;
     count++;
+  }
+
+  private String calculateImageSize(byte[] imageData) {
+    try {
+      BufferedImage bufferedImage = ImageIO.read(new ByteArrayInputStream(imageData));
+      if (bufferedImage != null) {
+        return bufferedImage.getWidth() + "x" + bufferedImage.getHeight();
+      }
+    } catch (IOException e) {
+      return "Unknown";
+    }
+    return "Unknown";
   }
 
   public Long getId() {
@@ -87,11 +97,11 @@ public class Image {
   //   this.data = data;
   // }
 
-  public Long getSize() {
+  public String getSize() {
     return size;
   }
 
-  public void setSize(Long size) {
+  public void setSize(String size) {
     this.size = size;
   }
 

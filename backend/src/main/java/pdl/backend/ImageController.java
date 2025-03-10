@@ -43,12 +43,12 @@ public ResponseEntity<?> getImage(@PathVariable("id") long id) {
     if (image.isPresent()) {
         String fileExtension = image.get().getName().substring(image.get().getName().lastIndexOf("."));
         MediaType mediaType = getMediaTypeFromExtension(fileExtension);
+        
         return ResponseEntity.ok().contentType(mediaType).body(image.get().getData());
     } else {
-        return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>("Image id=" + id + " not found.\n", HttpStatus.NOT_FOUND);
     }
 }
-
 
 
 private MediaType getMediaTypeFromExtension(String filename) {
@@ -72,8 +72,6 @@ private MediaType getMediaTypeFromExtension(String filename) {
             return MediaType.APPLICATION_OCTET_STREAM;
     }
   }
-
-
  
   @RequestMapping(value = "/images/{id}", method = RequestMethod.DELETE)
   public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
@@ -81,15 +79,24 @@ private MediaType getMediaTypeFromExtension(String filename) {
   
       if (image.isPresent()) {
           imageDao.delete(image.get());
-          return new ResponseEntity<>("Image id=" + id + " deleted.", HttpStatus.OK);
+          return new ResponseEntity<>("Image id=" + id + " deleted.\n", HttpStatus.OK);
       } else {
-          return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+          return new ResponseEntity<>("Image id=" + id + " not found.\n", HttpStatus.NOT_FOUND);
       }
   }
   
 @RequestMapping(value = "/images", method = RequestMethod.POST)
 public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
+    
+
+    if (file == null || file.isEmpty()) {
+        return new ResponseEntity<>("File is missing or does not exist.", HttpStatus.BAD_REQUEST);
+    }
+     
+    //type du file 
     String contentType = file.getContentType();
+    
+    //formats supportes 
     Set<String> supportedImageTypes = new HashSet<>(Arrays.asList(
         MediaType.IMAGE_JPEG_VALUE, 
         MediaType.IMAGE_PNG_VALUE, 
@@ -102,8 +109,18 @@ public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, Redi
     }
 
     try {
-        // Sauvegarder l'image dans un dossier physique (par exemple, /images)
-        Path path = Paths.get("images", file.getOriginalFilename());
+        // Sauvegarder l'image dans un dossier physique (/images)
+        Path directoryPath = Paths.get("images");
+        if (!Files.exists(directoryPath)) {
+            Files.createDirectories(directoryPath);  // Crée le répertoire
+        }
+
+        // Vérifier si le fichier existe déjà sur le serveur
+        Path path = Paths.get(directoryPath.toString(), file.getOriginalFilename());
+        if (Files.exists(path)) {
+            return new ResponseEntity<>("File already exists.", HttpStatus.CONFLICT);
+        }
+
         Files.write(path, file.getBytes()); // Enregistrer le fichier sur le serveur
 
          // Calculate descriptors
@@ -116,22 +133,36 @@ public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, Redi
     } catch (IOException e) {
         return new ResponseEntity<>("Failure to read file", HttpStatus.NO_CONTENT);
     }
-    return new ResponseEntity<>("Image uploaded", HttpStatus.OK);
+    return new ResponseEntity<>("Image uploaded", HttpStatus.CREATED);
 }
 
-  
 
   @RequestMapping(value = "/images", method = RequestMethod.GET, produces = "application/json")
   @ResponseBody
   public ArrayNode getImageList() {
       List<Image> images = imageDao.retrieveAll();
       ArrayNode nodes = mapper.createArrayNode();
+      
       for (Image image : images) {
           ObjectNode objectNode = mapper.createObjectNode();
           objectNode.put("id", image.getId());
           objectNode.put("name", image.getName());
-          objectNode.put("size", image.getSize());  // Taille de l'image
-          objectNode.put("format", image.getFormat());  // Format de l'image
+          objectNode.put("type", getMediaTypeFromExtension(image.getName()).toString());
+          
+          // Lire les dimensions de l’image
+          try {
+              BufferedImage bufferedImage = ImageIO.read(new ByteArrayInputStream(image.getData()));
+              if (bufferedImage != null) {
+                  int width = bufferedImage.getWidth();
+                  int height = bufferedImage.getHeight();
+                  objectNode.put("size", width + "x" + height);
+              } else {
+                  objectNode.put("size", "Unknown");
+              }
+          } catch (IOException e) {
+              objectNode.put("size", "Error reading size");
+          }
+  
           nodes.add(objectNode);
       }
       return nodes;
@@ -148,6 +179,61 @@ public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, Redi
       }
   
 
-
-
+  @RequestMapping(value = "/images/{id}/similar", method = RequestMethod.GET, produces = "application/json")
+  public ResponseEntity<?> getSimilarImages(
+      @PathVariable("id") long id,
+      @RequestParam("number") int number,
+      @RequestParam("descriptor") String descriptor) {
+  
+      // si un parametre n est pas valide on renvoiel'err  600
+      if (descriptor == null || descriptor.isEmpty()) {
+          return new ResponseEntity<>("Le paramètre 'descriptor' est manquant ou invalide.\n", HttpStatus.valueOf(600)); // Utilisation du code d'erreur 600
+      }
+  
+      // on verifie si le descripteur est  valide
+      if (!"hue".equals(descriptor) && !"rgb".equals(descriptor)) {
+          return new ResponseEntity<>("Descripteur invalide. Utilisez 'hue' ou 'rgb'.\n", HttpStatus.BAD_REQUEST);
+      }
+  
+      // on recupere l'imaged e ref 
+      Optional<Image> imageOpt = imageDao.retrieve(id);
+      if (!imageOpt.isPresent()) {
+          return new ResponseEntity<>("Image non trouvée.\n", HttpStatus.NOT_FOUND);
+      }
+  
+      Image referenceImage = imageOpt.get();
+      String referenceDescriptor = "hue".equals(descriptor) ? referenceImage.getHueSaturationHistogram() : referenceImage.getRgbHistogram();
+  
+      // Récupérer toutes les images
+      List<Image> allImages = imageDao.retrieveAll();
+      List<SimilarImage> similarImages = new ArrayList<>();
+  
+      // Comparer l'image  avec les autres images
+      for (Image img : allImages) {
+          if (img.getId() != referenceImage.getId()) {
+              String imgDescriptor = "hue".equals(descriptor) ? img.getHueSaturationHistogram() : img.getRgbHistogram();
+              double distance = ImageCalc.calculateEuclideanDistance(referenceDescriptor, imgDescriptor);
+              similarImages.add(new SimilarImage(img.getId(), img.getName(), distance));
+          }
+      }
+  
+      // Trier les images par distance croissante
+      similarImages.sort(Comparator.comparingDouble(SimilarImage::getDistance));
+  
+      // Limiter le nombre d'images retournees
+      similarImages = similarImages.subList(0, Math.min(number, similarImages.size()));
+  
+      // la réponse JSON
+      ArrayNode responseArray = mapper.createArrayNode();
+      for (SimilarImage simImg : similarImages) {
+          ObjectNode objectNode = mapper.createObjectNode();
+          objectNode.put("id", simImg.getId());
+          objectNode.put("name", simImg.getName());
+          objectNode.put("distance", simImg.getDistance());
+          responseArray.add(objectNode);
+      }
+  
+      return ResponseEntity.ok(responseArray);
+  }
+  
 }
