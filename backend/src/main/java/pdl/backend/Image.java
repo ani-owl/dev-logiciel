@@ -4,13 +4,15 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
+import jakarta.persistence.*; 
+
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import javax.imageio.ImageIO;
 
 @Entity
 @Table(name = "images")
@@ -29,9 +31,9 @@ public class Image {
   @Column(nullable = false)
   private String format;
 
-  // @Lob
-  // @Column(nullable = false)
-   private byte[] data;
+  @Lob
+  @Column(nullable = false)
+  private byte[] data;
 
   @Lob
   @Column(name = "hue_saturation", nullable = false)
@@ -41,10 +43,6 @@ public class Image {
   @Column(name = "rgb_hist", nullable = false)
   private String rgbHistogram;
 
-  @Transient
-  private double distance;
-
-  // Ajoutez un champ statique count pour suivre le nombre d'images
   private static Long count = 0L;
 
   public Image() {
@@ -89,13 +87,14 @@ public class Image {
     this.name = name;
   }
 
-  // public byte[] getData() {
-  //   return data;
-  // }
+  public byte[] getData() {
+    return data;
+  }
 
-  // public void setData(byte[] data) {
-  //   this.data = data;
-  // }
+  public void setData(byte[] data) {
+    this.data = data;
+    this.size = calculateImageSize(data); // Recalculer la taille
+  }
 
   public String getSize() {
     return size;
@@ -129,15 +128,6 @@ public class Image {
     this.rgbHistogram = rgbHistogram;
   }
 
-  public void setDistance(double distance) {
-    this.distance = distance;
-  }
-
-  public double getDistance() {
-    return distance;
-  }
-
-  // Méthodes pour accéder et réinitialiser le compteur
   public static Long getCount() {
     return count;
   }

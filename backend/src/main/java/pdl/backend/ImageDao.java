@@ -7,11 +7,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.ArrayList;
-import java.util.Optional;
-import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public class ImageDao implements Dao<Image> {
@@ -75,35 +72,7 @@ public class ImageDao implements Dao<Image> {
   
     // pour effectuer des recherches par le nom 
     public Optional<Image> retrieveByName(String name) {
-        return imageRepository.findByName(name);
-    }
-    //finds the N most similar images to target image in order of similarity based on descriptor
-    public List<Image> similarity(Image target, int N, String descriptor) {
-            List<Image> allImages = imageRepository.findAll();
-            List<Image> similarImages = new ArrayList<>();
+    return imageRepository.findByName(name);
+}
 
-            for (Image image : allImages) {
-                if (!image.getId().equals(target.getId())) {
-                    double distance;
-                    if (descriptor.equals("hueSaturation")) {
-                        distance = ImageCalc.euclidHistDistance(target.getHueSaturationHistogram(), image.getHueSaturationHistogram());
-                    } else if ("rgb".equals(descriptor)) {
-                        distance = ImageCalc.euclidHistDistance(target.getRgbHistogram(), image.getRgbHistogram());
-                    } else {
-                        throw new IllegalArgumentException("Invalid descriptor: " + descriptor);
-                    }
-                    image.setDistance(distance);
-                    similarImages.add(image);
-                }
-            }
-
-            similarImages.sort(Comparator.comparingDouble(Image::getDistance));
-
-            // Return the top N similar images
-            if (similarImages.size() > N) {
-                return similarImages.subList(0, N);
-            } else {
-                return similarImages;
-        }
-        }
- }
+}
