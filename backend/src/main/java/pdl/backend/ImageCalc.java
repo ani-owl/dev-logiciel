@@ -1,5 +1,6 @@
 package pdl.backend;
 
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -20,10 +21,9 @@ public class ImageCalc {
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 int rgb = image.getRGB(x, y);
-                float[] hsb = new float[3];
-                java.awt.Color.RGBtoHSB((rgb >> 16) & 0xFF, (rgb >> 8) & 0xFF, rgb & 0xFF, hsb);
+                Color color = new Color(rgb);
+                float[] hsb = Color.RGBtoHSB(color.getRed(), color.getGreen(), color.getBlue(), null);
                 int hue = Math.round(hsb[0] * 360);
-                hue = Math.min(359, Math.max(0, hue)); // Clamp hue to [0, 359]
                 histogram[hue]++;
             }
         }
@@ -51,9 +51,10 @@ public class ImageCalc {
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
                 int rgb = image.getRGB(x, y);
-                histogram[(rgb >> 16) & 0xFF]++;
-                histogram[((rgb >> 8) & 0xFF) + 256]++;
-                histogram[(rgb & 0xFF) + 512]++;
+                Color color = new Color(rgb);
+                histogram[color.getRed()]++;        
+                histogram[color.getGreen() + 256]++; 
+                histogram[color.getBlue() + 512]++; 
             }
         }
         StringBuilder sb = new StringBuilder();
@@ -65,7 +66,6 @@ public class ImageCalc {
         }
         return sb.toString();
     }
-
 
     public static double calculateEuclideanDistance(String descriptor1, String descriptor2) {
         // Convertir les descripteurs (chaînes de caractères) en tableaux d'entiers
@@ -86,5 +86,4 @@ public class ImageCalc {
     
         return Math.sqrt(sum); // Retourner la racine carrée de la somme des différences carrées
     }
-    
 }
