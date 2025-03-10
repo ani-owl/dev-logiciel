@@ -93,16 +93,17 @@ private MediaType getMediaTypeFromExtension(String filename) {
   }
  
   @RequestMapping(value = "/images/{id}", method = RequestMethod.DELETE)
-  public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
-      Optional<Image> image = imageDao.retrieve(id);
-  
-      if (image.isPresent()) {
-          imageDao.delete(image.get());
-          return new ResponseEntity<>("Image id=" + id + " deleted.\n", HttpStatus.OK);
-      } else {
-          return new ResponseEntity<>("Image id=" + id + " not found.\n", HttpStatus.NOT_FOUND);
-      }
-  }
+public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
+    Optional<Image> image = imageDao.retrieve(id);
+
+    if (image.isPresent()) {
+        imageDao.delete(image.get());
+        return new ResponseEntity<>("Image id=" + id + " deleted.\n", HttpStatus.OK);
+    } else {
+        return new ResponseEntity<>("Image id=" + id + " not found.\n", HttpStatus.NOT_FOUND);
+    }
+}
+
   
 @RequestMapping(value = "/images", method = RequestMethod.POST)
 public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
@@ -136,9 +137,7 @@ public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, Redi
 
         // Vérifier si le fichier existe déjà sur le serveur
         Path path = Paths.get(directoryPath.toString(), file.getOriginalFilename());
-        if (Files.exists(path)) {
-            return new ResponseEntity<>("File already exists.", HttpStatus.CONFLICT);
-        }
+        
 
         Files.write(path, file.getBytes()); // Enregistrer le fichier sur le serveur
 
