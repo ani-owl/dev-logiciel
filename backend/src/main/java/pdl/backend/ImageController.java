@@ -59,9 +59,10 @@ public ResponseEntity<?> getImage(@PathVariable("id") long id) {
     if (image.isPresent()) {
         String fileExtension = image.get().getName().substring(image.get().getName().lastIndexOf("."));
         MediaType mediaType = getMediaTypeFromExtension(fileExtension);
+        
         return ResponseEntity.ok().contentType(mediaType).body(image.get().getData());
     } else {
-        return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+        return new ResponseEntity<>("Image id=" + id + " not found.\n", HttpStatus.NOT_FOUND);
     }
 }
 
@@ -94,9 +95,9 @@ private MediaType getMediaTypeFromExtension(String filename) {
   
       if (image.isPresent()) {
           imageDao.delete(image.get());
-          return new ResponseEntity<>("Image id=" + id + " deleted.", HttpStatus.OK);
+          return new ResponseEntity<>("Image id=" + id + " deleted.\n", HttpStatus.OK);
       } else {
-          return new ResponseEntity<>("Image id=" + id + " not found.", HttpStatus.NOT_FOUND);
+          return new ResponseEntity<>("Image id=" + id + " not found.\n", HttpStatus.NOT_FOUND);
       }
   }
   
