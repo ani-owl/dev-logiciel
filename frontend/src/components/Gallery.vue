@@ -3,8 +3,11 @@ import { ref } from 'vue'
 import { api } from '../http-api';
 import type { ImageType } from '../image';
 import Image from './Image.vue';
+import { Carousel, Slide, Pagination } from 'vue3-carousel';
+import 'vue3-carousel/dist/carousel.css';
 
 const imageList = ref<ImageType[]>([]);
+const selectedImageIndex = ref(0); // Indice de l'image sélectionnée
 
 api.getImageList()
   .then((data) => {
@@ -18,6 +21,9 @@ const deleteImage = (id: number) => {
   api.deleteImage(id)
     .then(() => {
       imageList.value = imageList.value.filter(image => image.id !== id);
+      if (selectedImageIndex.value >= imageList.value.length) {
+        selectedImageIndex.value = Math.max(0, imageList.value.length - 1);
+      }
     })
     .catch(e => {
       console.log(e.message);
@@ -30,99 +36,190 @@ const downloadImage = (id: number) => {
       const url = window.URL.createObjectURL(data);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `image${id}.jpg`; // Nom du fichier téléchargé
+      a.download = `image${id}.jpg`;
       document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a); // Nettoyer après le clic
-      window.URL.revokeObjectURL(url); // Libérer l'URL blob
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
     })
     .catch(e => {
       console.log(e.message);
     });
 };
+
+const selectImage = (index: number) => {
+  if (index < 0) {
+    selectedImageIndex.value = 0;
+  } else if (index >= imageList.value.length) {
+    selectedImageIndex.value = imageList.value.length - 1;
+  } else {
+    selectedImageIndex.value = index;
+  }
+};
+
+
+const uploadImage = () => {
+  console.log("Ouverture du formulaire d'upload !");
+};
+
 </script>
 
-
 <template>
-  <h3>Gallery</h3>
-  <div class="gallery">
-    <figure v-for="image in imageList" :key="image.id" class="gallery-item">
-      <Image :id="image.id" class="gallery-image"/>
-      <figcaption class="legend">
-        <button type="button" @click="downloadImage(image.id)" class="download">
-          ⬇️
+  <section>
+    <div class="container">
+      <div class="carousel">
+        <carousel 
+          :items-to-show="1" 
+          :wrap-around="false" 
+          v-model="selectedImageIndex"
+          class="carousel__slides"
+        >
+          <slide v-for="(image, index) in imageList" :key="image.id" class="carousel__slide">
+            <div class="image-container">
+              <button type="button" @click="deleteImage(image.id)" class="delete-btn">
+                ✖
+              </button>
+              <Image :id="image.id" class="carousel__image" />
+              <button type="button" @click="downloadImage(image.id)" class="download-btn">
+                ⬇
+              </button>
+            </div>
+          </slide>
+        </carousel>
+
+        <ul class="carousel__thumbnails">
+          <li v-for="(image, index) in imageList" :key="image.id">
+            <label @click="selectImage(index)">
+              <Image 
+                :id="image.id" 
+                class="thumbnail-image"
+                :class="{ 'selected-thumbnail': selectedImageIndex === index }"
+              />
+            </label>
+          </li>
+        </ul>
+
+        <button class="upload-btn" @click="uploadImage">
+          📤 Ajouter une image
         </button>
-        <button type="button" @click="deleteImage(image.id)" class="delete">
-          🗑️
-        </button>
-      </figcaption>
-    </figure>
-  </div>
+      </div>
+    </div>
+  </section>
 </template>
 
 <style scoped>
-
-.gallery {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px; 
-  justify-content: center; 
-  padding: 20px;
-}
-
-.gallery-item {
-  width: 250px; 
-  height: 300px; 
-  overflow: hidden;
+/* Ajustement de la taille du carrousel */
+.carousel {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  position: relative;
+  margin-bottom: 22px;
+}
+
+.carousel__slides {
+  display: flex;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Conteneur pour fixer une taille et centrer l'image */
+.image-container {
+  width: 600px; /* Taille fixe */
+  height: 350px; /* Hauteur fixe */
+  position: relative;
+  display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #f8f8f8;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s ease-in-out;
-  position: relative;
+  background: #ddd;
+  border-radius: 10px;
+  overflow: hidden;
 }
 
-.gallery-item:hover {
-  transform: scale(1.05); 
-}
-
-.gallery-image {
-  width: 100%; 
+.carousel__image {
+  width: 100%;
   height: 100%;
-  object-fit: cover; 
-  border-radius: 8px;
+  object-fit: cover;
 }
 
-.legend {
+.delete-btn {
   position: absolute;
-  bottom: 10px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 10px;
-}
-
-.download, .delete {
-  background-color: rgba(0, 0, 0, 0.5);
+  top: 10px;
+  right: 10px;
+  background: rgba(255, 0, 0, 0.8);
   color: white;
   border: none;
   padding: 5px 10px;
+  border-radius: 50%;
+  font-size: 18px;
   cursor: pointer;
+  transition: 0.3s;
+}
+
+.delete-btn:hover {
+  background: red;
+}
+
+/* ⬇️ Bouton de téléchargement (en bas à droite) */
+.download-btn {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.download-btn:hover {
+  background: black;
+}
+
+/* Miniatures */
+.carousel__thumbnails {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 20px;
+}
+
+.thumbnail-image {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  cursor: pointer;
+  transition: all 300ms ease-in-out;
+  border: 2px solid transparent;
   border-radius: 5px;
 }
 
-.download:hover, .delete:hover {
-  background-color: rgba(0, 0, 0, 0.8); 
+.thumbnail-image:hover {
+  border-color: blue;
 }
 
-.download {
-  font-size: 1.2rem;
+.selected-thumbnail {
+  border: 3px solid blue;
+  transform: scale(1.1);
 }
 
-.delete {
-  font-size: 1.2rem;
+/* 📤 Bouton d'upload */
+.upload-btn {
+  margin-top: 20px;
+  background: #333;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  font-size: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.upload-btn:hover {
+  background: #333;
 }
 </style>
