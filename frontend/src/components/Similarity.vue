@@ -9,7 +9,6 @@ const selectedDesc = ref<string>('');
 const imageList = ref<ImageType[]>([]);
 const similarImages = ref<ImageType[]>([]);
 
-
 api.getImageList()
   .then((data) => {
     imageList.value = data;
@@ -38,60 +37,264 @@ function getSimilarImageList() {
     console.log("Erreur API :", e.message);
   });
 }
-
 </script>
 
 <template>
-  <h3>Similarity</h3>
-  <h4>Choose an image :</h4>
-  <div class = "selector">
-    <select v-model="selectedId">
-        <option v-for="image in imageList" :value="image.id" :key="image.id">{{ image.name }}</option>
-    </select>
-  </div>
-  <h4>Select hs or rgb :</h4>
-  <div class = "selector2">
-    <select v-model="selectedDesc">
-      <option value="hs">hs</option>
-      <option value="rgb">rgb</option>
-    </select>
-  </div>
-  <h4>enter how much similar images you want :</h4>
   <div class="container">
-    <input v-model.number="inputValue" type="number" placeholder="Enter a number"/>
-    <button @click="submitValue">Submit</button>
-  </div>
-  <div class="gallery">
-    <div v-if="similarImages.length > 0">
-      <div v-for="image in similarImages" :key="image.id">
-        <Image :id="image.id"/>
+    <div class="box">
+      <div class="similarity">
+        <div class="similarityBx">
+          <h2>
+            <i class="fa-solid fa-images"></i>
+            Similarity
+            <i class="fa-solid fa-heart"></i>
+          </h2>
+          <div class="form-group">
+            <label for="imageSelect">Select an image</label>
+            <select id="imageSelect" v-model="selectedId" class="form-control">
+              <option v-for="image in imageList" :value="image.id" :key="image.id">{{ image.name }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="descSelect">Select basis of similarity</label>
+            <select id="descSelect" v-model="selectedDesc" class="form-control">
+              <option value="hue">Hue Saturation</option>
+              <option value="rgb">RGB</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="numImages">Number of similar images</label>
+            <input id="numImages" v-model.number="inputValue" type="number" placeholder="Enter a number" class="form-control"/>
+            <button @click="submitValue" class="submit-button">Submit</button>
+          </div>
+        </div>
       </div>
     </div>
-    <div v-else>
-      <p>No similar images found.</p>
+    <div class="arrow">
+      <h1>↓</h1>
+    </div>
+    <div class="gallery">
+      <div v-if="similarImages.length > 0">
+        <div v-for="image in similarImages" :key="image.id" class="gallery-item">
+          <Image :id="image.id" class="gallery-image"/>
+        </div>
+      </div>
+      <div v-else>
+        <p>No similar images found.</p>
+      </div>
     </div>
   </div>
 </template>
 
 <style scoped>
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap");
 
-.gallery {
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body, .container {
   display: flex;
-  gap: 10px;
-  margin-top: 20px;
   justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #252432;
 }
 
 .container {
+  flex-direction: column;
+}
+
+@property --a {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.box {
+  position: relative;
+  width: 400px;
+  height: 200px;
+  background: repeating-conic-gradient(
+    from var(--a),
+    #ff2770 0%,
+    #ff2770 5%,
+    transparent 5%,
+    transparent 40%,
+    #ff2770 50%
+  );
+  filter: drop-shadow(0 15px 50px #000);
+  animation: rotating 4s linear infinite;
+  border-radius: 20px;
   display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: 0.5s;
+}
+
+.box:hover {
+  width: 450px;
+  height: 500px;
+}
+
+@keyframes rotating {
+  0% { --a: 0deg; }
+  100% { --a: 360deg; }
+}
+
+.box::before, .box::after {
+  content: "";
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  animation: rotating 4s linear infinite;
+}
+
+.box::before {
+  background: repeating-conic-gradient(
+    from var(--a),
+    #45f3ff 0%,
+    #45f3ff 5%,
+    transparent 5%,
+    transparent 40%,
+    #45f3ff 50%
+  );
+  filter: drop-shadow(0 15px 50px #000);
+  animation-delay: -1s;
+}
+
+.box::after {
+  inset: 4px;
+  background: #2d2d39;
+  border-radius: 15px;
+  border: 8px solid #25252b;
+}
+
+.similarity {
+  position: absolute;
+  inset: 60px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 10px;
+  flex-direction: column;
+  background: rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  box-shadow: inset 0 10px 20px rgba(0, 0, 0, 0.5);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+  transition: 0.5s;
+  color: #fff;
+  overflow: hidden;
+}
+
+.box:hover .similarity {
+  inset: 40px;
+}
+
+.similarityBx {
+  position: relative;
+  display: flex;
+  justify-content: center;
   align-items: center;
   flex-direction: column;
-  gap: 10px;
+  transform: translateY(126px);
+  gap: 20px;
+  width: 70%;
+  transition: 0.5s;
 }
-input {
-  padding: 5px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
+
+.box:hover .similarityBx {
+  transform: translateY(0px);
+}
+
+.similarityBx h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-weight: 600;
+}
+
+.similarityBx h2 i {
+  color: #ff2770;
+  text-shadow: 0 0 5px #ff2770, 0 0 30px #ff2770;
+}
+
+.similarityBx label {
+  align-self: flex-start;
+  margin-bottom: 5px;
+  font-size: 0.9em;
+  color: #fff;
+}
+
+.similarityBx select,
+.similarityBx input {
+  width: 100%;
+  padding: 10px 20px;
+  outline: none;
+  font-size: 1em;
+  color: #fff;
+  background: #000;
+  border: 2px solid #fff;
+  border-radius: 30px;
+}
+
+.similarityBx input::placeholder {
+  color: #999;
+}
+
+.similarityBx input[type="submit"] {
+  background: #45f3ff;
+  border: none;
+  font-weight: 500;
+  color: #111;
+  cursor: pointer;
+  transition: 0.5s;
+}
+
+.similarityBx input[type="submit"]:hover {
+  box-shadow: 0 0 10px #45f3ff, 0 0 60px #45f3ff;
+}
+
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.gallery-item {
+  width: 200px;
+  height: 200px;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  position: relative;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.gallery-item:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.gallery-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 8px;
+}
+.arrow {
+  margin: 20px 0;
+  font-size: 2em;
+  color: #fff;
 }
 </style>
-

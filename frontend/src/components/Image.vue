@@ -1,30 +1,31 @@
-<script setup lang="ts">
-import { api } from '../http-api';
-
-const props = defineProps<{ id: number }>()
-
-api.getImage(props.id)
-  .then((data: Blob) => {
-    const reader = new window.FileReader();
-    reader.readAsDataURL(data);
-    reader.onload = () => {
-      const galleryElt = document.getElementById("gallery-"+props.id);
-      if (galleryElt !== null) {
-        const imgElt = document.createElement("img");
-        galleryElt.appendChild(imgElt);
-        if (imgElt !== null && reader.result as string) {
-          imgElt.setAttribute("src", (reader.result as string));
-        }
-      }
-    };
-  })
-  .catch(e => {
-    console.log(e.message);
-  });
-</script>
-
 <template>
-  <figure :id="'gallery-'+id"></figure>  
+  <img :src="imageSrc" :alt="`Image ${id}`" class="image"/>
 </template>
 
-<style></style>
+<script setup lang="ts">
+import { ref, onMounted } from 'vue';
+import { api } from '../http-api';
+
+const props = defineProps<{ id: number }>();
+const imageSrc = ref('');
+
+onMounted(() => {
+  api.getImage(props.id)
+    .then((data: Blob) => {
+      imageSrc.value = URL.createObjectURL(data);
+    })
+    .catch(e => {
+      console.log(e.message);
+    });
+});
+</script>
+
+<style scoped>
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Ensure the image fills the thumbnail completely */
+  object-position: center;
+  border-radius: 8px;
+}
+</style>
