@@ -31,7 +31,7 @@
 #app {
   text-align: center;
   font-family: Arial, Helvetica, sans-serif;
-  color: #333;
+  color: #2c3e50;
 }
 ul {
   list-style-type: none;
