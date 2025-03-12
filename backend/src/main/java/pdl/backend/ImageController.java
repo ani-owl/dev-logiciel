@@ -113,8 +113,6 @@ public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
         return new ResponseEntity<>("Image id=" + id + " not found.\n", HttpStatus.NOT_FOUND);
     }
 }
-
-
   
 @RequestMapping(value = "/images", method = RequestMethod.POST)
 public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
