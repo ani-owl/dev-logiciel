@@ -97,12 +97,23 @@ public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
     Optional<Image> image = imageDao.retrieve(id);
 
     if (image.isPresent()) {
+        // Supprimer l'image de la base de données
         imageDao.delete(image.get());
+
+        // Supprimer le fichier correspondant dans le dossier images
+        Path imagePath = Paths.get("images", image.get().getName());
+        try {
+            Files.delete(imagePath);  // Supprime le fichier physique
+        } catch (IOException e) {
+            return new ResponseEntity<>("Failed to delete the image file from the server.\n", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
         return new ResponseEntity<>("Image id=" + id + " deleted.\n", HttpStatus.OK);
     } else {
         return new ResponseEntity<>("Image id=" + id + " not found.\n", HttpStatus.NOT_FOUND);
     }
 }
+
 
   
 @RequestMapping(value = "/images", method = RequestMethod.POST)
