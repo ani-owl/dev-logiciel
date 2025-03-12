@@ -7,8 +7,7 @@ import { Carousel, Slide, Pagination } from 'vue3-carousel';
 import 'vue3-carousel/dist/carousel.css';
 
 const imageList = ref<ImageType[]>([]);
-const selectedImageIndex = ref(0); // Indice de l'image sélectionnée
-
+const selectedImageIndex = ref(0); 
 api.getImageList()
   .then((data) => {
     imageList.value = data;
@@ -36,7 +35,7 @@ const downloadImage = (id: number) => {
       const url = window.URL.createObjectURL(data);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'image${id}.jpg';
+      a.download = `image${id}.jpg`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -57,9 +56,9 @@ const selectImage = (index: number) => {
   }
 };
 
-
 const uploadImage = () => {
-  console.log("Ouverture du formulaire d'upload !");
+  // Pour rediriger vers la page d'upload, par exemple :
+  window.location.href = '/upload';  // Assure-toi que la route "/upload" existe dans ton projet
 };
 
 </script>
@@ -87,6 +86,7 @@ const uploadImage = () => {
           </slide>
         </carousel>
 
+        <!-- Barre fixe avec images défilantes -->
         <ul class="carousel__thumbnails">
           <li v-for="(image, index) in imageList" :key="image.id">
             <label @click="selectImage(index)">
@@ -99,6 +99,7 @@ const uploadImage = () => {
           </li>
         </ul>
 
+        <!-- Bouton d'upload -->
         <button class="upload-btn" @click="uploadImage">
           📤 Ajouter une image
         </button>
@@ -160,7 +161,7 @@ const uploadImage = () => {
   background: red;
 }
 
-/* ⬇ Bouton de téléchargement (en bas à droite) */
+/* ⬇️ Bouton de téléchargement (en bas à droite) */
 .download-btn {
   position: absolute;
   bottom: 10px;
@@ -179,12 +180,15 @@ const uploadImage = () => {
   background: black;
 }
 
-/* Miniatures */
+/* Miniatures avec défilement horizontal */
 .carousel__thumbnails {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 10px;
   padding-top: 20px;
+  overflow-x: auto;  /* Permet le défilement horizontal */
+  width: 100%;
+  max-width: 900px;  /* Fixe la largeur pour un affichage optimal */
 }
 
 .thumbnail-image {
