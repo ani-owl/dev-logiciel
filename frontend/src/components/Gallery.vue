@@ -30,7 +30,7 @@ const downloadImage = (id: number) => {
       const url = window.URL.createObjectURL(data);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `image${id}.jpg`; // Nom du fichier téléchargé
+      a.download = 'image${id}.jpg'; // Nom du fichier téléchargé
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a); // Nettoyer après le clic
@@ -50,10 +50,10 @@ const downloadImage = (id: number) => {
       <Image :id="image.id" class="gallery-image"/>
       <figcaption class="legend">
         <button type="button" @click="downloadImage(image.id)" class="download">
-          ⬇️
+          ⬇
         </button>
         <button type="button" @click="deleteImage(image.id)" class="delete">
-          🗑️
+          🗑
         </button>
       </figcaption>
     </figure>
