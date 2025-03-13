@@ -80,6 +80,12 @@ git clone https://git@gitlab.emi.u-bordeaux.fr:pdl-l3/teams/2025/v2/v2g.git
 
 ```
 
+### Conectez-vous à la base de données PostgreSQL :
+connectez vous à la base de données PostgreSQL via l'interface **phpPgAdmin**.
+https://services.emi.u-bordeaux.fr/pgsql/phppgadmin/
+- Identifiant : `abedhouche`
+- Mot de passe : `abedhouche`
+
 ### Installez les dépendances du client
 
 Allez dans le dossier frontend :
