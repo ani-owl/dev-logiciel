@@ -81,7 +81,5 @@ http://localhost:8081
 - **Installation des dépendances client** : Installer les dépendances nécessaires pour le client, y compris la bibliothèque `vue3-carousel`.
 - **Installation des dépendances serveur** : Installer les dépendances nécessaires au serveur via Maven.
 - **Démarrage du serveur et du client** : Lancer les serveurs respectivement pour le backend (Spring Boot) et le frontend (Vue.js).
-- **Tests** : Exécuter les tests pour s'assurer que tout fonctionne correctement.
-- **Conclusion** : Déclaration que cette documentation est essentielle pour le bon fonctionnement de l'application.
 
-Cela devrait permettre aux utilisateurs de suivre facilement les étapes pour installer, exécuter et tester l'application.
+
