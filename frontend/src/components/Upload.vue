@@ -3,17 +3,28 @@ import { ref } from 'vue';
 import { api } from '../http-api';
 
 const target = ref<HTMLInputElement>();
+const errorMessage = ref<string | null>(null);
+
+// Extensions de fichiers acceptées
+const acceptedExtensions = ['image/jpeg', 'image/png', 'image/gif'];
 
 function submitFile() {
   if (target.value !== null && target.value !== undefined && target.value.files !== null) {
     const file = target.value.files[0];
-    if (file === undefined)
+    if (file === undefined) return;
+
+    // Vérification de l'extension du fichier avec indexOf()
+    if (acceptedExtensions.indexOf(file.type) === -1) {
+      errorMessage.value = 'Ce type de fichier n\'est pas accepté. Veuillez télécharger une image JPEG, PNG ou GIF.';
       return;
+    }
+
     let formData = new FormData();
     formData.append("file", file);
+    
     api.createImage(formData).then(() => {
-      if (target.value !== undefined)
-        target.value.value = '';
+      if (target.value !== undefined) target.value.value = '';
+      errorMessage.value = null; // Réinitialiser le message d'erreur en cas de succès
     }).catch(e => {
       console.log(e.message);
     });
@@ -22,6 +33,7 @@ function submitFile() {
 
 function handleFileUpload(event: Event) {
   target.value = (event.target as HTMLInputElement);
+  errorMessage.value = null; // Réinitialiser le message d'erreur quand l'utilisateur sélectionne un fichier
 }
 </script>
 
@@ -31,6 +43,8 @@ function handleFileUpload(event: Event) {
     <div class="form-group">
       <input type="file" id="file" ref="file" @change="handleFileUpload" class="form-control" />
     </div>
+    <!-- Afficher le message d'erreur si un fichier avec une extension incorrecte est sélectionné -->
+    <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
     <div class="form-group">
       <button @click="submitFile" class="submit-button">Submit</button>
     </div>
@@ -93,5 +107,12 @@ h3 {
 
 .submit-button:hover {
   box-shadow: 0 0 10px #45f3ff, 0 0 60px #45f3ff;
+}
+
+/* Style du message d'erreur */
+.error-message {
+  color: #ff4c4c;
+  font-size: 14px;
+  margin-top: 10px;
 }
 </style>
