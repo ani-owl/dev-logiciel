@@ -20,7 +20,7 @@ Le projet est structuré en deux parties principales :
 
 ### Fonctionnalités Client
 
-1. **Affichage des images** : Le client permet de visualiser les images disponibles sur le serveur dans un carrousel ou une galerie.
+1. **Affichage des images** : Le client permet de visualiser les images disponibles sur le serveur dans un carrousel et une galerie.
 2. **Recherche d'images similaires** : L'utilisateur peut sélectionner une image et voir une liste d'images similaires sur le serveur.
 3. **Ajout et suppression d'images** : L'utilisateur peut ajouter de nouvelles images au serveur ou supprimer celles existantes.
 4. **Téléchargement d'images** : Le client permet également à l'utilisateur de télécharger des images dans son système local.
