@@ -17,12 +17,17 @@ api.getImageList()
     console.log(e.message);
   });
 
-const inputValue = ref(null);
-const submittedValue = ref(null);
+
+const inputValue = ref<number | null>(null);
+const submittedValue = ref<number | null>(null);
 
 const submitValue = () => {
+    if (inputValue.value === null || inputValue.value < 1 || !Number.isInteger(inputValue.value)) {
+        alert("Veuillez entrer un nombre entier positif.");
+        return;
+    }
     submittedValue.value = inputValue.value;
-    if (selectedId.value !== -1 && submittedValue.value !== null) {
+    if (selectedId.value !== -1) {
         getSimilarImageList();
     }
 };
@@ -64,7 +69,7 @@ function getSimilarImageList() {
           </div>
           <div class="form-group">
             <label for="numImages">Number of similar images</label>
-            <input id="numImages" v-model.number="inputValue" type="number" placeholder="Enter a number" class="form-control"/>
+            <input id="numImages" v-model.number="inputValue" type="number" min="1" step="1" placeholder="Enter a number" class="form-control"/>
             <button @click="submitValue" class="submit-button">Submit</button>
           </div>
         </div>
@@ -74,17 +79,19 @@ function getSimilarImageList() {
       <h1>↓</h1>
     </div>
     <div class="gallery">
-      <div v-if="similarImages.length > 0">
-        <div v-for="image in similarImages" :key="image.id" class="gallery-item">
-          <Image :id="image.id" class="gallery-image"/>
-        </div>
-      </div>
-      <div v-else>
-        <p>No similar images found.</p>
-      </div>
+  <div v-if="similarImages.length > 0" class="gallery-grid">
+    <div v-for="image in similarImages" :key="image.id" class="gallery-item">
+      <Image :id="image.id" class="gallery-image"/>
     </div>
   </div>
+  <div v-else>
+    <p>No similar images found.</p>
+  </div>
+</div>
+
+  </div>
 </template>
+
 
 <style scoped>
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap");
@@ -259,12 +266,9 @@ body, .container {
 }
 
 .gallery {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  justify-content: center;
-  margin-top: 20px;
+  display: block; /* ou rien du tout */
 }
+
 
 .gallery-item {
   width: 200px;
@@ -292,6 +296,17 @@ body, .container {
   object-position: center;
   border-radius: 8px;
 }
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+  gap: 20px;
+  justify-content: center;
+  margin-top: 20px;
+  width: 100%;
+}
+
+
 .arrow {
   margin: 20px 0;
   font-size: 2em;
