@@ -14,9 +14,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
 import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
 import javax.imageio.ImageIO;
-
 
 @Service
 public class ImageInitializationService {
@@ -28,36 +26,26 @@ public class ImageInitializationService {
         Arrays.asList(".jpg", ".jpeg", ".png", ".gif", ".bmp")
     );
 
-  
-
-
     @Autowired
     public ImageInitializationService(ImageDao imageDao) {
         this.imageDao = imageDao;
     }
-
 
     @EventListener(ApplicationReadyEvent.class)
     public void initializeImagesFromDirectory() throws ImageInitializationException {
         // Define the images directory path
         Path imagesDirectoryPath = Paths.get("images");
 
-        // Check if images directory exists
-        if (!Files.exists(imagesDirectoryPath)) {
-            throw new ImageInitializationException("Images directory does not exist. Please create a 'images' directory.");
-        }
-
-        // Check if images directory is actually a directory
-        
-        
+        // Check if images directory exists, create it if it doesn't
         if (!Files.exists(imagesDirectoryPath)) {
             try {
                 Files.createDirectories(imagesDirectoryPath);
+                System.out.println("Created 'images' directory.");
             } catch (IOException e) {
                 throw new ImageInitializationException("Failed to create 'images' directory: " + e.getMessage());
             }
         }
-       
+
         try {
             // List and process image files
             Files.list(imagesDirectoryPath)
@@ -72,10 +60,9 @@ public class ImageInitializationService {
      * Check if the file is an image based on file extension
      */
     private boolean isImageFile(Path filePath) {
-         String fileName = filePath.getFileName().toString();
-         String extension = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
+        String fileName = filePath.getFileName().toString();
+        String extension = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
         return SUPPORTED_IMAGE_EXTENSIONS.contains(extension);
-
     }
 
     /**
@@ -83,27 +70,31 @@ public class ImageInitializationService {
      */
     private void processImageFile(Path imagePath) {
         try {
-            byte[] imageData = Files.readAllBytes(imagePath);
             String imageName = imagePath.getFileName().toString();
-    
-            // Vérification si l'image peut être lue
-            BufferedImage testImage = ImageIO.read(new ByteArrayInputStream(imageData));
+            String absolutePath = imagePath.toAbsolutePath().toString();
+
+            // Verify if the image can be read
+            BufferedImage testImage = ImageIO.read(imagePath.toFile());
             if (testImage == null) {
                 System.err.println("Skipping invalid image file: " + imageName);
-                return; // Ne pas insérer d'image invalide dans la BD
+                return; // Do not insert invalid images into the database
             }
-    
-            // Calculate descriptors
+
+            // Read the file content to calculate descriptors
+            byte[] imageData = Files.readAllBytes(imagePath);
             String hueSaturationHistogram = ImageCalc.calculateHueSaturationHistogram(imageData);
             String rgbHistogram = ImageCalc.calculateRgbHistogram(imageData);
-    
-            Image image = new Image(imageName, imageData, hueSaturationHistogram, rgbHistogram);
+
+            // Create the Image object with the file path
+            Image image = new Image(imageName, absolutePath, hueSaturationHistogram, rgbHistogram);
             imageDao.create(image);
+
+            System.out.println("Initialized image: " + imageName);
         } catch (IOException e) {
             System.err.println("Could not read image file: " + imagePath + " - " + e.getMessage());
         }
     }
-    
+
     /**
      * Custom exception for image initialization errors
      */

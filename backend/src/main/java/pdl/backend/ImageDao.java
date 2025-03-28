@@ -5,8 +5,10 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,21 +17,24 @@ public class ImageDao implements Dao<Image> {
 
     private final ImageRepository imageRepository;
 
-    
     @Autowired
     public ImageDao(ImageRepository imageRepository) {
         this.imageRepository = imageRepository;
-    
-        // Charger l'image initiale seulement si elle existe
+
+        // Load the initial image from the classpath if it exists
         final ClassPathResource imgFile = new ClassPathResource("test.jpg");
         try {
-            if (imgFile.exists()) {  // Vérification ajoutée ici
-                byte[] fileContent = Files.readAllBytes(imgFile.getFile().toPath());
+            if (imgFile.exists()) { // Check if the file exists
+                Path filePath = imgFile.getFile().toPath();
+                String absolutePath = filePath.toAbsolutePath().toString();
 
+                // Calculate histograms
+                byte[] fileContent = Files.readAllBytes(filePath);
                 String hueSaturationHistogram = ImageCalc.calculateHueSaturationHistogram(fileContent);
                 String rgbHistogram = ImageCalc.calculateRgbHistogram(fileContent);
 
-                Image img = new Image("test.jpg", fileContent, hueSaturationHistogram, rgbHistogram);
+                // Create the Image object with the file path
+                Image img = new Image("test.jpg", absolutePath, hueSaturationHistogram, rgbHistogram);
                 imageRepository.save(img);
             } else {
                 System.err.println("Warning: test.jpg not found in classpath.");
@@ -38,7 +43,7 @@ public class ImageDao implements Dao<Image> {
             System.err.println("Error loading test.jpg: " + e.getMessage());
         }
     }
-    
+
     @Override
     public Optional<Image> retrieve(final long id) {
         return imageRepository.findById(id);
@@ -56,23 +61,30 @@ public class ImageDao implements Dao<Image> {
 
     @Override
     public void update(final Image img, final String[] params) {
-        if (params.length > 0 && params[0] != null) { // Vérification de params
+        if (params.length > 0 && params[0] != null) { // Check for valid parameters
             img.setName(params[0]);
             imageRepository.save(img);
         } else {
             System.err.println("Update failed: no valid parameters provided.");
         }
     }
-    
 
     @Override
     public void delete(final Image img) {
+        // Delete the image file from disk
+        File imageFile = new File(img.getPath());
+        if (imageFile.exists() && imageFile.delete()) {
+            System.out.println("Image file deleted from disk: " + img.getPath());
+        } else {
+            System.err.println("Failed to delete image file from disk: " + img.getPath());
+        }
+
+        // Delete the image metadata from the database
         imageRepository.delete(img);
     }
-  
-    // pour effectuer des recherches par le nom 
-    public Optional<Image> retrieveByName(String name) {
-    return imageRepository.findByName(name);
-}
 
+    // Retrieve an image by its name
+    public Optional<Image> retrieveByName(String name) {
+        return imageRepository.findByName(name);
+    }
 }
