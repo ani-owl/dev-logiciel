@@ -1,5 +1,5 @@
 package pdl.backend;
-
+import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -47,7 +47,7 @@ public class ImageController {
         Optional<Image> imageOpt = imageDao.retrieve(id);
 
         if (!imageOpt.isPresent()) {
-            return new ResponseEntity<>("Image not found.", HttpStatus.NOT_FOUND);
+            return new ResponseEntity<>("Image id=" + id + " not found.\n", HttpStatus.NOT_FOUND);
         }
 
         Image image = imageOpt.get();
@@ -63,12 +63,14 @@ public class ImageController {
     }
 
     @RequestMapping(value = "/images", method = RequestMethod.POST)
-    public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file, RedirectAttributes redirectAttributes) {
+    public ResponseEntity<?> addImage(@RequestParam("file") MultipartFile file) {
         if (file == null || file.isEmpty()) {
             return new ResponseEntity<>("File is missing or does not exist.", HttpStatus.BAD_REQUEST);
         }
-
+        //type du file 
         String contentType = file.getContentType();
+
+        //formats supportes 
         Set<String> supportedImageTypes = new HashSet<>(Arrays.asList(
                 MediaType.IMAGE_JPEG_VALUE,
                 MediaType.IMAGE_PNG_VALUE,
@@ -81,7 +83,7 @@ public class ImageController {
         }
 
         try {
-            // Save the image to the disk
+            // Sauvegarder l'image dans un dossier physique (/images)
             Path directoryPath = Paths.get(imageStoragePath);
             if (!Files.exists(directoryPath)) {
                 Files.createDirectories(directoryPath);
@@ -99,10 +101,30 @@ public class ImageController {
             Image image = new Image(file.getOriginalFilename(), filePath.toString(), hueSaturationHistogram, rgbHistogram);
             imageDao.create(image);
 
-            return new ResponseEntity<>("Image uploaded successfully.", HttpStatus.OK);
         } catch (IOException e) {
-            return new ResponseEntity<>("Failure to save the image.", HttpStatus.INTERNAL_SERVER_ERROR);
+            return new ResponseEntity<>("Failure to save the image.",  HttpStatus.NO_CONTENT);
         }
+        return new ResponseEntity<>("Image uploaded successfully.", HttpStatus.CREATED);
+    }
+    @RequestMapping(value = "/images/{id}", method = RequestMethod.DELETE)
+    public ResponseEntity<?> deleteImage(@PathVariable("id") long id) {
+        Optional<Image> imageOpt = imageDao.retrieve(id);
+    
+        if (!imageOpt.isPresent()) {
+            return new ResponseEntity<>("Image not found.", HttpStatus.NOT_FOUND);
+        }
+    
+        Image image = imageOpt.get();
+        File imageFile = new File(image.getPath());
+    
+        // Delete the image file from disk
+        if (imageFile.exists() && !imageFile.delete()) {
+            return new ResponseEntity<>("Failed to delete image file from disk.", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    
+        // Delete the image metadata from the database
+        imageDao.delete(image);
+        return new ResponseEntity<>("Image deleted successfully.", HttpStatus.OK);
     }
 
     @RequestMapping(value = "/images", method = RequestMethod.GET, produces = "application/json")
@@ -129,7 +151,7 @@ public class ImageController {
             @RequestParam("descriptor") String descriptor) {
 
         if (descriptor == null || descriptor.isEmpty()) {
-            return new ResponseEntity<>("The 'descriptor' parameter is missing or invalid.\n", HttpStatus.BAD_REQUEST);
+            return new ResponseEntity<>("The 'descriptor' parameter is missing or invalid.\n", HttpStatus.valueOf(600));
         }
 
         if (!"hue".equals(descriptor) && !"rgb".equals(descriptor)) {
