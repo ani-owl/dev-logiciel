@@ -1,0 +1,109 @@
+package pdl.backend.services;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
+
+import pdl.backend.repositories.*;
+import pdl.backend.models.*;
+import pdl.backend.util.ImageCalc;
+
+@Service
+public class ImageInitializationService {
+
+    private final ImageDao imageDao;
+
+    // Supported image file extensions
+    private static final Set<String> SUPPORTED_IMAGE_EXTENSIONS = new HashSet<>(
+        Arrays.asList(".jpg", ".jpeg", ".png", ".gif", ".bmp")
+    );
+
+    @Autowired
+    public ImageInitializationService(ImageDao imageDao) {
+        this.imageDao = imageDao;
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    public void initializeImagesFromDirectory() throws ImageInitializationException {
+        // Define the images directory path
+        Path imagesDirectoryPath = Paths.get("images");
+
+        // Check if images directory exists, create it if it doesn't
+        if (!Files.exists(imagesDirectoryPath)) {
+            try {
+                Files.createDirectories(imagesDirectoryPath);
+                System.out.println("Created 'images' directory.");
+            } catch (IOException e) {
+                throw new ImageInitializationException("Failed to create 'images' directory: " + e.getMessage());
+            }
+        }
+
+        try {
+            // List and process image files
+            Files.list(imagesDirectoryPath)
+                .filter(this::isImageFile)
+                .forEach(this::processImageFile);
+        } catch (IOException e) {
+            throw new ImageInitializationException("Error reading images directory: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Check if the file is an image based on file extension
+     */
+    private boolean isImageFile(Path filePath) {
+        String fileName = filePath.getFileName().toString();
+        String extension = fileName.substring(fileName.lastIndexOf(".")).toLowerCase();
+        return SUPPORTED_IMAGE_EXTENSIONS.contains(extension);
+    }
+
+    /**
+     * Process and load an individual image file
+     */
+    private void processImageFile(Path imagePath) {
+        try {
+            String imageName = imagePath.getFileName().toString();
+            String absolutePath = imagePath.toAbsolutePath().toString();
+
+            // Verify if the image can be read
+            BufferedImage testImage = ImageIO.read(imagePath.toFile());
+            if (testImage == null) {
+                System.err.println("Skipping invalid image file: " + imageName);
+                return; // Do not insert invalid images into the database
+            }
+
+            // Read the file content to calculate descriptors
+            byte[] imageData = Files.readAllBytes(imagePath);
+            String hueSaturationHistogram = ImageCalc.calculateHueSaturationHistogram(imageData);
+            String rgbHistogram = ImageCalc.calculateRgbHistogram(imageData);
+
+            // Create the Image object with the file path
+            Image image = new Image(imageName, absolutePath, hueSaturationHistogram, rgbHistogram);
+            imageDao.create(image);
+
+            System.out.println("Initialized image: " + imageName);
+        } catch (IOException e) {
+            System.err.println("Could not read image file: " + imagePath + " - " + e.getMessage());
+        }
+    }
+
+    /**
+     * Custom exception for image initialization errors
+     */
+    public static class ImageInitializationException extends Exception {
+        public ImageInitializationException(String message) {
+            super(message);
+        }
+    }
+}

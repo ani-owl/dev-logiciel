@@ -1,4 +1,4 @@
-package pdl.backend;
+package pdl.backend.repositories;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
@@ -11,6 +11,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+
+import pdl.backend.models.Image;
+import pdl.backend.util.ImageCalc;
+import pdl.backend.repositories.*;
+
 
 @Repository
 public class ImageDao implements Dao<Image> {

@@ -1,4 +1,4 @@
-package pdl.backend;
+package pdl.backend.models;
 
 public class SimilarImage {
    

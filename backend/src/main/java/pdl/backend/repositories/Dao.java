@@ -1,4 +1,4 @@
-package pdl.backend;
+ package pdl.backend.repositories;
 
 import java.util.Optional;
 import java.util.List;
@@ -15,3 +15,4 @@ public interface Dao<T> {
 
   void delete(final T t);
 }
+ 
