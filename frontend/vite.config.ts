@@ -1,19 +1,27 @@
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import vueDevTools from 'vite-plugin-vue-devtools'
+import { defineConfig } from 'vite';
+import vue from '@vitejs/plugin-vue';
+import vueDevTools from 'vite-plugin-vue-devtools';
+import path from 'path';
 
-// https://vite.dev/config/
 export default defineConfig({
   server: {
     proxy: {
       '^/images': {
-        target: 'http://localhost:8081' // Spring boot backend address
-      }
-    }
+        target: 'http://localhost:8081', // Backend Spring Boot
+      },
+    },
   },
   build: {
     outDir: 'target/dist',
-    assetsDir: 'static'
-  },  
-  plugins: [vue(), vueDevTools({launchEditor: 'code',})],
-})
+    assetsDir: 'static',
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve('src'),  
+    },
+  },
+  plugins: [
+    vue(),
+    vueDevTools({ launchEditor: 'code' }),
+  ],
+});

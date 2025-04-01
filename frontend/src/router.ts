@@ -1,5 +1,6 @@
 import { createWebHistory, createRouter } from "vue-router";
 import type { RouteRecordRaw } from "vue-router";
+import Register from "./components/Register.vue";
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -31,7 +32,20 @@ const routes: Array<RouteRecordRaw> = [
     name: "similarity",
     component: () => import("./components/Similarity.vue"),
     props: true
-  }
+  },
+  {
+    path: "/login",
+    name: "login",
+    component: () => import("./components/Login.vue"),
+    props: true
+  },
+  { 
+    path: '/register', 
+    name :"register",
+    component: () => import('@/components/Register.vue') ,
+    props: true
+  },
+    
 ];
 
 const router = createRouter({

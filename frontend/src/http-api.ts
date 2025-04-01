@@ -22,4 +22,20 @@ export const api = {
   deleteImage: (id: number): Promise<void> => requests.delete(`images/${id}`),
   getSimilarImageList: (id: number, n: number, descriptor: string): Promise<ImageType[]> => requests.get(`images/${id}/similar`, { params: { number: n, descriptor } }),
   
-};
+  login: (credentials: { username: string, password: string }) => instance.post('auth/login', credentials),
+
+ // Modifier la méthode 'register' pour utiliser 'application/json' au lieu de 'multipart/form-data'
+  // Modifier la méthode 'register' pour utiliser 'application/json' au lieu de 'multipart/form-data'
+  // Corriger la méthode register pour envoyer confirmPassword
+  register: (username: string, password: string, confirmPassword: string) => 
+    instance.post('auth/register', 
+      { username, password, confirmPassword }, 
+      {
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }
+    ),
+  }
+    /*login: (username: string, password: string) => requests.post('auth/login', { username, password }),
+  logout: () => { localStorage.removeItem('user'); }*/

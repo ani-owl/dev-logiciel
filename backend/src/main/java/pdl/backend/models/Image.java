@@ -1,8 +1,6 @@
 package pdl.backend.models;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.NoArgsConstructor; 
 
 import java.awt.image.BufferedImage;
 import java.io.File;

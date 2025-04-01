@@ -18,6 +18,10 @@ import java.util.Optional;
  * Contrôleur de gestion de l'authentification des utilisateurs.
  * 
  * Ce contrôleur expose des endpoints pour l'enregistrement, la connexion et la déconnexion des utilisateurs.
+ * Les principales fonctionnalités offertes sont les suivantes :
+ * - Enregistrement d'un nouvel utilisateur avec validation des mots de passe.
+ * - Connexion d'un utilisateur avec vérification des identifiants.
+ * - Déconnexion d'un utilisateur (suppression du token côté frontend).
  */
 @RestController
 @RequestMapping("/auth")
@@ -30,35 +34,55 @@ public class AuthController {
     private final AuthService authService;
 
     /**
-     * Enregistre un nouvel utilisateur.
+     * Enregistre un nouvel utilisateur avec validation des mots de passe.
      * 
-     * @param request Objet contenant le nom d'utilisateur et le mot de passe.
-     * @return Une réponse HTTP indiquant si l'inscription a réussi ou échoué.
+     * Cette méthode permet d'enregistrer un utilisateur avec un nom d'utilisateur et un mot de passe.
+     * Elle vérifie que le mot de passe et la confirmation du mot de passe sont identiques avant de procéder
+     * à l'enregistrement. Elle vérifie également si le nom d'utilisateur existe déjà dans la base de données.
+     * 
+     * @param request Objet contenant le nom d'utilisateur, le mot de passe et la confirmation du mot de passe.
+     * @return Une réponse HTTP indiquant si l'inscription a réussi ou échoué :
+     *         - Si les mots de passe ne correspondent pas : retour d'une erreur avec message "Passwords do not match".
+     *         - Si le nom d'utilisateur existe déjà : retour d'une erreur avec message "Username already exists".
+     *         - Si l'enregistrement est réussi : retour avec message "User registered successfully" (code HTTP 201).
      */
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@RequestBody AuthRequest request) {
         System.out.println("➡️ Tentative d'enregistrement : " + request.getUsername());
 
+        // Vérification que les mots de passe correspondent
+        if (!request.getPassword().equals(request.getConfirmPassword())) {
+            return ResponseEntity.badRequest().body("Passwords do not match");
+        }
+
+        // Vérification que le nom d'utilisateur n'existe pas déjà
         Optional<User> existingUser = userRepository.findByUsername(request.getUsername());
         if (existingUser.isPresent()) {
             return ResponseEntity.badRequest().body("Username already exists");
         }
 
+        // Création de l'utilisateur et enregistrement dans la base de données
         User user = new User();
         user.setUsername(request.getUsername());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole("ROLE_USER");
+        user.setPassword(passwordEncoder.encode(request.getPassword()));  // Le mot de passe est encodé avant d'être stocké
+        user.setRole("ROLE_USER");  // Rôle par défaut de l'utilisateur
 
         userRepository.save(user);
 
+        // Réponse indiquant que l'utilisateur a été enregistré avec succès
         return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
     }
 
     /**
-     * Authentifie un utilisateur et renvoie un message de succès ou d'échec.
+     * Authentifie un utilisateur en utilisant ses identifiants.
+     * 
+     * Cette méthode permet à un utilisateur de se connecter en fournissant son nom d'utilisateur et son mot de passe.
+     * Elle authentifie l'utilisateur en utilisant le gestionnaire d'authentification et renvoie un message de succès ou d'échec.
      * 
      * @param request Objet contenant le nom d'utilisateur et le mot de passe.
-     * @return Une réponse HTTP avec un message de succès ou une erreur d'authentification.
+     * @return Une réponse HTTP indiquant si la connexion a réussi ou échoué :
+     *         - Si la connexion est réussie : retour d'un message "Login successful" (code HTTP 200).
+     *         - Si la connexion échoue (identifiants invalides) : retour d'un message "Invalid username or password" (code HTTP 401).
      */
     @PostMapping("/login")
     public ResponseEntity<?> loginUser(@RequestBody AuthRequest request) {
@@ -76,12 +100,12 @@ public class AuthController {
     /**
      * Déconnecte un utilisateur.
      * 
-     * ⚠️ Comme l'application est **stateless**, la déconnexion consiste uniquement à demander
-     * au client de supprimer son token d'authentification côté frontend.
+     * Comme l'application est **stateless**, la déconnexion ne supprime pas de session côté serveur.
+     * Elle consiste simplement à demander au client de supprimer son token d'authentification.
      * 
-     * @return Une réponse HTTP indiquant que la déconnexion est réussie.
+     * @return Une réponse HTTP indiquant que la déconnexion a réussi :
+     *         Retour avec message "Logout successful. Please delete your token on the client side."
      */
-    
     @PostMapping("/logout")
     public ResponseEntity<?> logoutUser() {
         System.out.println("➡️ Déconnexion demandée");

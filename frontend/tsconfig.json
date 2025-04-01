@@ -1,11 +1,11 @@
 {
-  "extends": "@vue/tsconfig/tsconfig.dom.json", // Si cette ligne existe
-  "include": ["src/**/*"],
+  "extends": "@vue/tsconfig/tsconfig.dom.json",  // Extends a Vue-specific TypeScript configuration (this ensures compatibility with Vue files).
+  "include": ["src/**/*"],  // Includes all files in the 'src' folder for TypeScript compilation.
   "compilerOptions": {
-    "target": "ES2015", // Modifier cette ligne ou l'ajouter si elle n'existe pas
-    "module": "ESNext",
-    "lib": ["ES2015", "DOM", "DOM.Iterable"],
-    "moduleResolution": "node",
-    // Gardez les autres options existantes
+    "target": "ES2015",  // Specifies the ECMAScript target version. ES2015 (ES6) is a good standard for most projects.
+    "module": "ESNext",  // This specifies the module system to use. ESNext is a modern, flexible choice.
+    "lib": ["ES2015", "DOM", "DOM.Iterable"],  // Adds necessary libraries for ES2015 and the DOM environment. This ensures compatibility with web APIs and JavaScript features.
+    "moduleResolution": "node",  // Ensures that module resolution follows Node.js rules (common in modern frontend development).
+    // Keep other existing options if any (for example, if you have more configurations, they should stay here).
   }
 }

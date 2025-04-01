@@ -17,6 +17,9 @@
         <li>
           <router-link to="/similarity">Similarity</router-link>
         </li>
+        <li>
+          <router-link to="/login">connexion</router-link>
+        </li>
       </ul>
     </nav>
 
