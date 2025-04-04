@@ -5,6 +5,10 @@ import jakarta.persistence.*;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
 import javax.imageio.ImageIO;
 
 @Entity
@@ -34,10 +38,31 @@ public class Image {
     @Lob
     @Column(name = "rgb_hist", nullable = false)
     private String rgbHistogram;
+    
+    @ElementCollection
+    @CollectionTable(name = "image_tags", joinColumns = @JoinColumn(name = "image_id"))
+    @Column(name = "tag")
+    private Set<String> tags = new HashSet<>();
+    
+    @Column(name = "category")
+    private String category;
+    
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+    
+    @Column(name = "shot_date")
+    private Date shotDate;
+    
+    @Column(name = "description", length = 1000)
+    private String description;
+    
+    @Column(name = "author")
+    private String author;
 
     private static Long count = 0L;
 
     public Image() {
+        this.createdAt = LocalDateTime.now();
         count++;
     }
 
@@ -48,6 +73,24 @@ public class Image {
         this.format = name.substring(name.lastIndexOf(".") + 1);
         this.hueSaturationHistogram = hueSaturationHistogram;
         this.rgbHistogram = rgbHistogram;
+        this.createdAt = LocalDateTime.now();
+        count++;
+    }
+    
+    public Image(final String name, final String path, final String hueSaturationHistogram, final String rgbHistogram,
+                 Set<String> tags, String category, Date shotDate, String description, String author) {
+        this.name = name;
+        this.path = path;
+        this.size = calculateImageSize(path);
+        this.format = name.substring(name.lastIndexOf(".") + 1);
+        this.hueSaturationHistogram = hueSaturationHistogram;
+        this.rgbHistogram = rgbHistogram;
+        this.tags = tags != null ? tags : new HashSet<>();
+        this.category = category;
+        this.createdAt = LocalDateTime.now();
+        this.shotDate = shotDate;
+        this.description = description;
+        this.author = author;
         count++;
     }
 
@@ -125,5 +168,66 @@ public class Image {
 
     public static void resetCount() {
         count = 0L;
+    }
+    
+    public Set<String> getTags() {
+        return tags;
+    }
+    
+    public void setTags(Set<String> tags) {
+        this.tags = tags;
+    }
+    
+    public void addTag(String tag) {
+        if (this.tags == null) {
+            this.tags = new HashSet<>();
+        }
+        this.tags.add(tag);
+    }
+    
+    public void removeTag(String tag) {
+        if (this.tags != null) {
+            this.tags.remove(tag);
+        }
+    }
+    
+    public String getCategory() {
+        return category;
+    }
+    
+    public void setCategory(String category) {
+        this.category = category;
+    }
+    
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+    
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+    
+    public Date getShotDate() {
+        return shotDate;
+    }
+    
+    public void setShotDate(Date shotDate) {
+        this.shotDate = shotDate;
+    }
+    
+    public String getDescription() {
+        return description;
+    }
+    
+    public void setDescription(String description) {
+        this.description = description;
+    }
+    
+    public String getAuthor() {
+        return author;
+    }
+    
+    public void setAuthor(String author) {
+        this.author = author;
     }
 }
