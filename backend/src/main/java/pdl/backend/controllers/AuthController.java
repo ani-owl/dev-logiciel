@@ -53,37 +53,44 @@ public class AuthController {
      */
    
     
-    @PostMapping(value = "/register", consumes = "multipart/form-data")
-    public ResponseEntity<?> registerUser(@ModelAttribute AuthRequest request) {
-        if (!request.getPassword().equals(request.getConfirmPassword())) {
-            return ResponseEntity.badRequest().body("Passwords do not match");
-        }
-    
-        if (userRepository.findByUsername(request.getUsername()).isPresent()) {
-            return ResponseEntity.badRequest().body("Username already exists");
-        }
-    
-        User user = new User();
-        user.setUsername(request.getUsername());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));
-        user.setRole("ROLE_USER");
-    
-        // Option 2 : stocker l’image dans un répertoire et enregistrer le chemin dans la base
-        if (request.getProfilePicture() != null && !request.getProfilePicture().isEmpty()) {
-            try {
-                String uploadDir = "/path/to/upload/directory"; // Répertoire où tu veux stocker les images
-                String fileName = request.getProfilePicture().getOriginalFilename();
-                Path path = Paths.get(uploadDir, fileName);
-                Files.write(path, request.getProfilePicture().getBytes());
-                user.setProfilePicturePath(path.toString()); // On enregistre le chemin du fichier
-            } catch (IOException e) {
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error processing profile picture");
-            }
-        }
-    
-        userRepository.save(user);
-        return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
-    }
+     @PostMapping(value = "/register", consumes = "multipart/form-data")
+     public ResponseEntity<?> registerUser(@ModelAttribute AuthRequest request) {
+         if (!request.getPassword().equals(request.getConfirmPassword())) {
+             return ResponseEntity.badRequest().body("Passwords do not match");
+         }
+ 
+         if (userRepository.findByUsername(request.getUsername()).isPresent()) {
+             return ResponseEntity.badRequest().body("Username already exists");
+         }
+ 
+         User user = new User();
+         user.setUsername(request.getUsername());
+         user.setPassword(passwordEncoder.encode(request.getPassword()));
+         user.setRole("ROLE_USER");
+ 
+         // Stockage de la photo de profil
+         if (request.getProfilePicture() != null && !request.getProfilePicture().isEmpty()) {
+             try {
+                 String uploadDir = System.getProperty("user.home") + "/uploads/profile_pictures";
+                 Path uploadPath = Paths.get(uploadDir);
+ 
+                 if (!Files.exists(uploadPath)) {
+                     Files.createDirectories(uploadPath); // création du dossier s'il n'existe pas
+                 }
+ 
+                 String fileName = request.getProfilePicture().getOriginalFilename();
+                 Path filePath = uploadPath.resolve(fileName);
+                 Files.write(filePath, request.getProfilePicture().getBytes());
+ 
+                 user.setProfilePicturePath(filePath.toString()); // Enregistrement du chemin dans la base
+             } catch (IOException e) {
+                 return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error processing profile picture");
+             }
+         }
+ 
+         userRepository.save(user);
+         return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
+     }
     
     /**
      * Authentifie un utilisateur en utilisant ses identifiants.

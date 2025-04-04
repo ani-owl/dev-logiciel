@@ -6,7 +6,8 @@ public class AuthRequest {
     private String username;
     private String password;
     private String confirmPassword; 
-      private MultipartFile profilePicture;
+    private MultipartFile profilePicture;
+
     // Getters et setters
     public String getUsername() {
         return username;
