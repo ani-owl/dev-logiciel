@@ -20,4 +20,14 @@ public class User {
     private String password;
 
     private String role = "ROLE_USER"; // Rôle par défaut
+
+    private String profilePicturePath;  
+
+    public String getProfilePicturePath() {
+        return profilePicturePath;
+    }
+
+    public void setProfilePicturePath(String profilePicturePath) {
+        this.profilePicturePath = profilePicturePath;
+    }
 }

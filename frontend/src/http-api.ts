@@ -27,7 +27,7 @@ export const api = {
  // Modifier la méthode 'register' pour utiliser 'application/json' au lieu de 'multipart/form-data'
   // Modifier la méthode 'register' pour utiliser 'application/json' au lieu de 'multipart/form-data'
   // Corriger la méthode register pour envoyer confirmPassword
-  register: (username: string, password: string, confirmPassword: string) => 
+  /*register: (username: string, password: string, confirmPassword: string) => 
     instance.post('auth/register', 
       { username, password, confirmPassword }, 
       {
@@ -36,6 +36,15 @@ export const api = {
         }
       }
     ),
+  },*/
+
+  register: (formData: FormData) =>
+    instance.post('auth/register', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    }),
   }
+  
     /*login: (username: string, password: string) => requests.post('auth/login', { username, password }),
   logout: () => { localStorage.removeItem('user'); }*/

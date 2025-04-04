@@ -11,8 +11,13 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.Optional;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 /**
  * Contrôleur de gestion de l'authentification des utilisateurs.
@@ -46,33 +51,40 @@ public class AuthController {
      *         - Si le nom d'utilisateur existe déjà : retour d'une erreur avec message "Username already exists".
      *         - Si l'enregistrement est réussi : retour avec message "User registered successfully" (code HTTP 201).
      */
-    @PostMapping("/register")
-    public ResponseEntity<?> registerUser(@RequestBody AuthRequest request) {
-        System.out.println("➡️ Tentative d'enregistrement : " + request.getUsername());
-
-        // Vérification que les mots de passe correspondent
+   
+    
+    @PostMapping(value = "/register", consumes = "multipart/form-data")
+    public ResponseEntity<?> registerUser(@ModelAttribute AuthRequest request) {
         if (!request.getPassword().equals(request.getConfirmPassword())) {
             return ResponseEntity.badRequest().body("Passwords do not match");
         }
-
-        // Vérification que le nom d'utilisateur n'existe pas déjà
-        Optional<User> existingUser = userRepository.findByUsername(request.getUsername());
-        if (existingUser.isPresent()) {
+    
+        if (userRepository.findByUsername(request.getUsername()).isPresent()) {
             return ResponseEntity.badRequest().body("Username already exists");
         }
-
-        // Création de l'utilisateur et enregistrement dans la base de données
+    
         User user = new User();
         user.setUsername(request.getUsername());
-        user.setPassword(passwordEncoder.encode(request.getPassword()));  // Le mot de passe est encodé avant d'être stocké
-        user.setRole("ROLE_USER");  // Rôle par défaut de l'utilisateur
-
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole("ROLE_USER");
+    
+        // Option 2 : stocker l’image dans un répertoire et enregistrer le chemin dans la base
+        if (request.getProfilePicture() != null && !request.getProfilePicture().isEmpty()) {
+            try {
+                String uploadDir = "/path/to/upload/directory"; // Répertoire où tu veux stocker les images
+                String fileName = request.getProfilePicture().getOriginalFilename();
+                Path path = Paths.get(uploadDir, fileName);
+                Files.write(path, request.getProfilePicture().getBytes());
+                user.setProfilePicturePath(path.toString()); // On enregistre le chemin du fichier
+            } catch (IOException e) {
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error processing profile picture");
+            }
+        }
+    
         userRepository.save(user);
-
-        // Réponse indiquant que l'utilisateur a été enregistré avec succès
         return ResponseEntity.status(HttpStatus.CREATED).body("User registered successfully");
     }
-
+    
     /**
      * Authentifie un utilisateur en utilisant ses identifiants.
      * 
