@@ -6,3 +6,4 @@ curl -X POST http://localhost:8081/auth/login      -H "Content-Type: application
 
 curl -X GET http://localhost:8081/auth/profile      -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhYmVob3VjaGVlIiwiaWF0IjoxNzQzODA5NzQ0LCJleHAiOjE3NDM4NDU3NDR9.fDtq0n0r-V1VlwkM972kzwBBMjkEQmLe2Apav5ooN9s"
 
+curl -X POST http://localhost:8081/auth/login      -H "Content-Type: application/json"      -d '{"username": "abehouchee", "password": "Password123"}'
