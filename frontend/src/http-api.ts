@@ -1,5 +1,6 @@
 import axios, { type AxiosResponse } from 'axios';
 import type { ImageType } from './image';
+import type { Profile } from './profile';
 
 const instance = axios.create({
   baseURL: "/",
@@ -22,29 +23,34 @@ export const api = {
   deleteImage: (id: number): Promise<void> => requests.delete(`images/${id}`),
   getSimilarImageList: (id: number, n: number, descriptor: string): Promise<ImageType[]> => requests.get(`images/${id}/similar`, { params: { number: n, descriptor } }),
   
-  login: (credentials: { username: string, password: string }) => instance.post('auth/login', credentials),
-
- // Modifier la méthode 'register' pour utiliser 'application/json' au lieu de 'multipart/form-data'
-  // Modifier la méthode 'register' pour utiliser 'application/json' au lieu de 'multipart/form-data'
-  // Corriger la méthode register pour envoyer confirmPassword
-  /*register: (username: string, password: string, confirmPassword: string) => 
-    instance.post('auth/register', 
-      { username, password, confirmPassword }, 
-      {
-        headers: {
-          'Content-Type': 'application/json'
-        }
+  getProfile: (token: string): Promise<Profile> => {
+    return instance.get('auth/profile', {
+      headers: {
+        'Authorization': `Bearer ${token}`
       }
-    ),
-  },*/
+    }).then(response => {
+      // Assurez-vous que l'URL de l'image est correcte
+      if (response.data.profilePicturePath) {
+        // Si le profil a une image de profil, mettez à jour l'URL pour la rendre relative
+        response.data.profilePicturePath = `/uploads/profile-photos/${response.data.profilePicturePath.split('/').pop()}`;
+      }
+      return response.data;  
+    });
+  },
 
   register: (formData: FormData) =>
     instance.post('auth/register', formData, {
       headers: {
         'Content-Type': 'multipart/form-data'
       }
-    }),
-  }
+  }),
+
+
+  login: (username: string, password: string) => {
+    return instance.post('auth/login', { username, password });
+  },
+
   
-    /*login: (username: string, password: string) => requests.post('auth/login', { username, password }),
-  logout: () => { localStorage.removeItem('user'); }*/
+  logout: () => { localStorage.removeItem('user'); }
+
+}

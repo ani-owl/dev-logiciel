@@ -52,8 +52,9 @@ public class RedirectConfiguration {
              * - Ignore les fichiers statiques (`/images`, `/_nuxt`, `/static`)
              * - Ignore les fichiers spécifiques (`/index.html`, `/200.html`, `/favicon.ico`, `/sw.js`)
              */
-            private final String REGEX = "(?!/actuator|/auth|/images|/_nuxt|/static|/index\\.html|/200\\.html|/favicon\\.ico|/sw\\.js).*$";
-            private Pattern pattern = Pattern.compile(REGEX);
+
+// Modifiez la regex pour ignorer toutes les routes API
+private final String REGEX = "(?!/api/|/auth/|/uploads/|/actuator|/images|/_nuxt|/static|/index\\.html|/200\\.html|/favicon\\.ico|/sw\\.js).*$";             private Pattern pattern = Pattern.compile(REGEX);
             
             /**
              * Filtre les requêtes HTTP pour déterminer si elles doivent être redirigées vers le frontend.

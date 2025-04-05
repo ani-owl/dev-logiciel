@@ -1,49 +1,63 @@
 <template>
- <div class="profile">
-   <h1>Mon Profil</h1>
-   <div v-if="user">
-     <img v-if="user.profilePhoto" :src="user.profilePhoto" alt="Photo de profil" class="profile-photo"/>
-     <p><strong>Nom d'utilisateur :</strong> {{ user.username }}</p>
-     <p><strong>Membre depuis :</strong> {{ user.membreDepuis }}</p>
-     <p><strong>Date d'inscription :</strong> {{ formatDate(user.dateDinscription) }}</p>
-   </div>
-   <div v-else>
-     <p>Chargement des informations...</p>
-   </div>
- </div>
+  <div class="profile">
+    <h1>Profil de l'utilisateur</h1>
+    <div v-if="profile">
+      <div class="profile-info">
+        <h2>{{ profile.username }}</h2>
+        <img v-if="profile.profilePicturePath" :src="profile.profilePicturePath" alt="Image de profil" class="profile-img" />
+        <p v-else>Aucune image de profil</p>
+      </div>
+    </div>
+    <div v-else>
+      <p>Chargement...</p>
+    </div>
+  </div>
 </template>
 
-<script setup>
-import { ref, onMounted } from "vue";
-import { api } from '../http-api';
+<script lang="ts">
+import { defineComponent, ref, onMounted } from 'vue';
+import { api } from '../http-api'; 
 
-const user = ref(null);
+export default defineComponent({
+  name: 'Profile',
+  setup() {
+    const profile = ref<any>(null);
+    const token = localStorage.getItem('token');  
+    // Fonction pour récupérer le profil
+    const fetchProfile = async () => {
+      if (token) {
+        try {
+          const response = await api.getProfile(token);
+          profile.value = response;
+        } catch (error) {
+          console.error('Erreur lors de la récupération du profil:', error);
+        }
+      } else {
+        console.error('Token non trouvé');
+      }
+    };
 
-const formatDate = (date) => new Date(date).toLocaleDateString("fr-FR");
+    onMounted(() => {
+      fetchProfile();
+    });
 
-onMounted(async () => {
- try {
-   const response = await api.getProfile();
-   user.value = response;
- } catch (error) {
-   console.error("Erreur lors de la récupération du profil :", error);
- }
+    return {
+      profile
+    };
+  }
 });
 </script>
 
-
 <style scoped>
 .profile {
- max-width: 500px;
- margin: auto;
- text-align: center;
+  text-align: center;
 }
 
-.profile-photo {
- width: 150px;
- height: 150px;
- border-radius: 50%;
- object-fit: cover;
- margin-bottom: 10px;
+.profile-img {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-top: 10px;
 }
 </style>

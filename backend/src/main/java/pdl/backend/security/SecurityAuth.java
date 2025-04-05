@@ -1,7 +1,10 @@
 package pdl.backend.security;
 
+import java.util.List;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -9,38 +12,42 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-/**
- * **Configuration de la sécurité Spring Security pour l'application.**
- *
- * Cette classe définit les paramètres de sécurité, comme la gestion des sessions,
- * l'encodage des mots de passe et l'authentification.
- */
 @Configuration
 public class SecurityAuth {
 
-    /**
-     * **Configure la sécurité HTTP pour l'application.**
-     * 
-     * - Désactive la protection CSRF (utile pour une API REST stateless).
-     * - Autorise toutes les requêtes HTTP sans authentification.
-     * - Désactive l'authentification par formulaire et HTTP Basic.
-     * - Définit la gestion de session en mode **stateless** (pas de stockage de session utilisateur).
-     *
-     * @param http Objet {@link HttpSecurity} pour configurer la sécurité.
-     * @return Un objet {@link SecurityFilterChain} avec les règles de sécurité appliquées.
-     * @throws Exception En cas d'erreur dans la configuration.
-     */
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtFilter jwtFilter) throws Exception {
         return http
-                .csrf(csrf -> csrf.disable()) // Désactive CSRF pour une API REST
-                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll()) // Autorise toutes les requêtes
-                .formLogin(form -> form.disable()) // Désactive l'authentification via formulaire
-                .httpBasic(basic -> basic.disable()) // Désactive HTTP Basic
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // Mode stateless
+                .csrf(csrf -> csrf.disable())
+                .cors(cors -> cors.configurationSource(corsConfigurationSource())) 
+                .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()  // Permet OPTIONS pour toutes les routes
+                .requestMatchers("/**").permitAll()  // Permet l'accès à toutes les pages sans restriction
+        )                
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .build();
     }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOrigins(List.of("http://localhost:5173")); // Adresse de votre frontend
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")); // Ajout explicite d'OPTIONS
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Requested-With"));
+        config.setExposedHeaders(List.of("Authorization"));
+        config.setAllowCredentials(true);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
+
 
     /**
      * **Définit l'encodeur de mots de passe utilisé pour stocker les mots de passe des utilisateurs.**

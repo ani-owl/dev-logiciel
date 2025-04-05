@@ -2,6 +2,7 @@ package pdl.backend.controllers;
 
 import pdl.backend.models.User;
 import pdl.backend.repositories.UserRepository;
+import pdl.backend.security.JwtUtils;
 import pdl.backend.services.AuthService;
 import pdl.backend.dto.AuthRequest;
 import lombok.RequiredArgsConstructor;
@@ -12,8 +13,13 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,10 +41,9 @@ public class AuthController {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final AuthenticationManager authenticationManager;
-    private final AuthService authService;
+    private final JwtUtils jwtUtils;
 
-    /**
+/**
      * Enregistre un nouvel utilisateur avec validation des mots de passe.
      * 
      * Cette méthode permet d'enregistrer un utilisateur avec un nom d'utilisateur et un mot de passe.
@@ -71,8 +76,8 @@ public class AuthController {
          // Stockage de la photo de profil
          if (request.getProfilePicture() != null && !request.getProfilePicture().isEmpty()) {
              try {
-                 String uploadDir = System.getProperty("user.home") + "/uploads/profile_pictures";
-                 Path uploadPath = Paths.get(uploadDir);
+                String uploadDir = "uploads/profile-photos"; // Dossier spécifique
+                Path uploadPath = Paths.get(uploadDir);
  
                  if (!Files.exists(uploadPath)) {
                      Files.createDirectories(uploadPath); // création du dossier s'il n'existe pas
@@ -103,19 +108,39 @@ public class AuthController {
      *         - Si la connexion est réussie : retour d'un message "Login successful" (code HTTP 200).
      *         - Si la connexion échoue (identifiants invalides) : retour d'un message "Invalid username or password" (code HTTP 401).
      */
-    @PostMapping("/login")
-    public ResponseEntity<?> loginUser(@RequestBody AuthRequest request) {
-        try {
-            System.out.println("➡️ Tentative de connexion : " + request.getUsername());
-            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
-            System.out.println("✅ Connexion réussie !");
-            return ResponseEntity.ok("Login successful");
-        } catch (Exception ex) {
-            System.out.println("❌ Échec de connexion pour : " + request.getUsername());
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid username or password");
-        }
-    }
+  
+     @PostMapping("/login")
+     public ResponseEntity<?> loginUser(@RequestBody AuthRequest request) {
+         Optional<User> userOpt = userRepository.findByUsername(request.getUsername());
 
+
+         System.out.println("➡️ Tentative de connexion avec l'utilisateur : " + request.getUsername());
+
+         if (userOpt.isEmpty()) {
+             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid username ");
+         }
+     
+         System.out.println("➡️ Utilisateur trouvé : " + userOpt.get().getUsername());
+
+         User user = userOpt.get();
+     
+         // Vérifier si le mot de passe en clair correspond au mot de passe crypté
+         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid  password");
+         }
+         System.out.println("➡️ Mot de passe valide pour l'utilisateur : " + user.getUsername());
+
+         // Si l'authentification réussit, générer le token JWT
+         String token = jwtUtils.generateToken(user.getUsername());
+         System.out.println("Generated token: " + token);
+              
+         Map<String, String> response = new HashMap<>();
+         response.put("message", "Login successful");
+         response.put("token", token);
+     
+         return ResponseEntity.ok().body(response); 
+        }
+     
     /**
      * Déconnecte un utilisateur.
      * 
@@ -130,4 +155,27 @@ public class AuthController {
         System.out.println("➡️ Déconnexion demandée");
         return ResponseEntity.ok("Logout successful. Please delete your token on the client side.");
     }
+
+    /*
+     * 
+     * 
+     */
+    @GetMapping("/profile")
+    public ResponseEntity<?> getProfile(@AuthenticationPrincipal UserDetails userDetails) {
+        Optional<User> optionalUser = userRepository.findByUsername(userDetails.getUsername());
+
+        if (optionalUser.isEmpty()) {
+            Map<String, String> error = new HashMap<>();
+            error.put("error", "User not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+        }
+
+        User user = optionalUser.get();
+        Map<String, String> response = new HashMap<>();
+        response.put("username", user.getUsername());
+        response.put("profilePicturePath", user.getProfilePicturePath() != null ? user.getProfilePicturePath() : "");
+
+        return ResponseEntity.ok(response);
+    }
+
 }

@@ -42,10 +42,17 @@ const routes: Array<RouteRecordRaw> = [
   { 
     path: '/register', 
     name :"register",
-    component: () => import('@/components/Register.vue') ,
+    component: () => import('./components/Register.vue') ,
     props: true
   },
-    
+
+  {
+    path: "/profile",
+    name: "Profile",
+    component: () => import("./components/Profile.vue"),
+    props: true
+  },
+
 ];
 
 const router = createRouter({

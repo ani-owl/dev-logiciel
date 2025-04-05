@@ -1,5 +1,8 @@
 pour tetser register avec photo de profile 
 
-curl -X POST http://localhost:8081/auth/register   -F "username=abedhouchee"   -F "password=Password123"   -F "confirmPassword=Password123"   -F "profilePicture=@/net/cremi/abedhouche/espaces/travail/logiciel/pdl-client-serveur/pdl-client-serveur/backend/images/nature1.jpeg"
+curl -X POST http://localhost:8081/auth/register   -F "username=anaiiis"   -F "password=Password123"   -F "confirmPassword=Password123"   -F "profilePicture=@/net/cremi/abedhouche/espaces/travail/logiciel/pdl-client-serveur/pdl-client-serveur/backend/images/nature1.jpeg"
 
+curl -X POST http://localhost:8081/auth/login      -H "Content-Type: application/json"      -d '{"username": "abehouchee", "password": "Password123"}'  
+
+curl -X GET http://localhost:8081/auth/profile      -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhYmVob3VjaGVlIiwiaWF0IjoxNzQzODA5NzQ0LCJleHAiOjE3NDM4NDU3NDR9.fDtq0n0r-V1VlwkM972kzwBBMjkEQmLe2Apav5ooN9s"
 
