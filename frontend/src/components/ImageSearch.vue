@@ -39,26 +39,14 @@
         />
       </div>
       
-      <div class="form-row">
-        <div class="form-group half">
-          <label for="dateFrom">Date de début</label>
-          <input 
-            type="date" 
-            id="dateFrom" 
-            v-model="searchParams.dateFrom" 
-            class="form-control"
-          />
-        </div>
-        
-        <div class="form-group half">
-          <label for="dateTo">Date de fin</label>
-          <input 
-            type="date" 
-            id="dateTo" 
-            v-model="searchParams.dateTo" 
-            class="form-control"
-          />
-        </div>
+      <div class="form-group">
+        <label for="date">Date</label>
+        <input 
+          type="date" 
+          id="date" 
+          v-model="searchParams.date" 
+          class="form-control"
+        />
       </div>
       
       <div class="search-actions">
@@ -120,8 +108,7 @@ const searchParams = reactive({
   tags: '',
   category: '',
   author: '',
-  dateFrom: '',
-  dateTo: ''
+  date: ''
 });
 
 const searchResults = ref<ImageType[]>([]);
@@ -148,12 +135,8 @@ const searchImages = async () => {
       params.author = searchParams.author.trim();
     }
     
-    if (searchParams.dateFrom) {
-      params.dateFrom = searchParams.dateFrom;
-    }
-    
-    if (searchParams.dateTo) {
-      params.dateTo = searchParams.dateTo;
+    if (searchParams.date) {
+      params.date = searchParams.date;
     }
     
     // Effectuer la recherche
@@ -172,8 +155,7 @@ const resetSearch = () => {
   searchParams.tags = '';
   searchParams.category = '';
   searchParams.author = '';
-  searchParams.dateFrom = '';
-  searchParams.dateTo = '';
+  searchParams.date = '';
   
   // Réinitialiser les résultats
   searchResults.value = [];
