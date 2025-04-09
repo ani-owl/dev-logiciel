@@ -2,8 +2,40 @@ pour tetser register avec photo de profile
 
 curl -X POST http://localhost:8081/auth/register   -F "username=anaiiis"   -F "password=Password123"   -F "confirmPassword=Password123"   -F "profilePicture=@/net/cremi/abedhouche/espaces/travail/logiciel/pdl-client-serveur/pdl-client-serveur/backend/images/nature1.jpeg"
 
-curl -X POST http://localhost:8081/auth/login      -H "Content-Type: application/json"      -d '{"username": "abehouchee", "password": "Password123"}'  
+curl -X POST http://localhost:8081/auth/login      -H "Content-Type: application/json"      -d '{"username": "anaiiis", "password": "Password123"}'  
 
-curl -X GET http://localhost:8081/auth/profile      -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhYmVob3VjaGVlIiwiaWF0IjoxNzQzODA5NzQ0LCJleHAiOjE3NDM4NDU3NDR9.fDtq0n0r-V1VlwkM972kzwBBMjkEQmLe2Apav5ooN9s"
+curl -X GET http://localhost:8081/auth/profile      -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbmFpaWlzIiwiaWF0IjoxNzQ0MDE5ODQ1LCJleHAiOjE3NDQwNTU4NDV9.wo7IcMUKFi4BbdmZ9vFI4vxAvaloMBq39Q2wlfzPgCg"
 
 curl -X POST http://localhost:8081/auth/login      -H "Content-Type: application/json"      -d '{"username": "abehouchee", "password": "Password123"}'
+
+curl -X POST http://localhost:8081/auth/register \ -H "Content-Type: application/json" \ -d '{ "username": "picuser","email": "picuser@example.com","password": "Password123!","profilePicturePath": "/net/cremi/abedhouche/espaces/travail/logiciel/pdl-client-serveur/pdl-client-serveur/backend/images/nature1.jpeg" }'
+
+curl -X POST http://localhost:8081/auth/register -H "Content-Type: application/json" -d '{"username":"picuser2","email":"picuser@example.com","password":"Password123!","profilePicturePath":"/net/cremi/abedhouche/espaces/travail/logiciel/pdl-client-serveur/pdl-client-serveur/backend/images/nature1.jpeg"}'
+
+curl -X POST http://localhost:8081/auth/register -H "Content-Type: application/json" -d '{"username":"picuser5","email":"picuser5@example.com","password":"Password","profilePicturePath":"/net/cremi/abedhouche/espaces/travail/logiciel/pdl-client-serveur/pdl-client-serveur/backend/images/nature1.jpeg"}'
+
+
+curl -X POST http://localhost:8081/auth/login -H "Content-Type: application/json" -d '{"username":"picuser3","password":"Password123!"}'
+
+
+curl -X GET http://localhost:8081/auth/profile \ -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJwaWN1c2VyMiIsImlhdCI6MTc0NDEzNzY4OCwiZXhwIjoxNzQ0MjI0MDg4fQ.zGv8fADPlw8PWJVzF6NlqGv6OaFYY9Ex4zDc47CDwy8"
+
+
+curl -X PUT http://localhost:8081/auth/profile/update \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJwaWN1c2VyMiIsImlhdCI6MTc0NDEzODA0MSwiZXhwIjoxNzQ0MjI0NDQxfQ.Q3I5vT4hhV1nrQ9HT1HAaB1BaRsQU4hdi9YK1IeChAI" \
+  -d '{
+    "username": "nouveau_picuser2"
+  }'
+
+curl -X POST http://localhost:8081/register \
+  -H "Content-Type: multipart/form-data" \
+  -F "username=testuser1" \
+  -F "email=testuser1@example.com" \
+  -F "password=yourpassword" \
+  -F "roles=user" \
+  -F "photo=@/net/cremi/abedhouche/espaces/travail/logiciel/pdl-client-serveur/pdl-client-serveur/backend/images/nature1.jpeg"
+
+
+curl -X POST http://localhost:8081/auth/logout \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJwaWN1c2VyMiIsImlhdCI6MTc0NDEzODA0MSwiZXhwIjoxNzQ0MjI0NDQxfQ.Q3I5vT4hhV1nrQ9HT1HAaB1BaRsQU4hdi9YK1IeChAI"

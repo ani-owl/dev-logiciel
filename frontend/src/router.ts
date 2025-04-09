@@ -33,26 +33,24 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import("./components/Similarity.vue"),
     props: true
   },
+
   {
     path: "/login",
     name: "login",
-    component: () => import("./components/Login.vue"),
-    props: true
+    component: () => import("./components/Login.vue")
   },
-  { 
-    path: '/register', 
-    name :"register",
-    component: () => import('./components/Register.vue') ,
-    props: true
+  {
+    path: "/register",
+    name: "register",
+    component: () => import("./components/Register.vue")
   },
-
   {
     path: "/profile",
-    name: "Profile",
-    component: () => import("./components/Profile.vue"),
-    props: true
-  },
-
+    name: "profile",
+    component: () => import("./components/Profile.vue")
+  }
+  
+ 
 ];
 
 const router = createRouter({

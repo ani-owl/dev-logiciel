@@ -1,12 +1,17 @@
 package pdl.backend.dto;
 
-import org.springframework.web.multipart.MultipartFile;
+import java.time.LocalDateTime;
+import java.util.Set;
 
 public class AuthRequest {
+
     private String username;
+    private String email;
     private String password;
-    private String confirmPassword; 
-    private MultipartFile profilePicture;
+    private Set<String> role;
+
+    private String profilePicturePath; // <- ajouté
+    private LocalDateTime dateInscription; // <- ajouté (optionnel, voir en bas)
 
     // Getters et setters
     public String getUsername() {
@@ -17,6 +22,14 @@ public class AuthRequest {
         this.username = username;
     }
 
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
     public String getPassword() {
         return password;
     }
@@ -25,21 +38,27 @@ public class AuthRequest {
         this.password = password;
     }
 
-    public String getConfirmPassword() {
-        return confirmPassword;
+    public Set<String> getRole() {
+        return role;
     }
 
-    public void setConfirmPassword(String confirmPassword) {
-        this.confirmPassword = confirmPassword;
+    public void setRole(Set<String> role) {
+        this.role = role;
     }
 
-    public MultipartFile getProfilePicture() {
-        return profilePicture;
+    public String getProfilePicturePath() {
+        return profilePicturePath;
     }
-    
-    public void setProfilePicture(MultipartFile profilePicture) {
-        this.profilePicture = profilePicture;
+
+    public void setProfilePicturePath(String profilePicturePath) {
+        this.profilePicturePath = profilePicturePath;
     }
-    
+
+    public LocalDateTime getDateInscription() {
+        return dateInscription;
+    }
+
+    public void setDateInscription(LocalDateTime dateInscription) {
+        this.dateInscription = dateInscription;
+    }
 }
-

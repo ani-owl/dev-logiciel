@@ -1,63 +1,94 @@
-<template>
-  <div class="profile">
-    <h1>Profil de l'utilisateur</h1>
-    <div v-if="profile">
-      <div class="profile-info">
-        <h2>{{ profile.username }}</h2>
-        <img v-if="profile.profilePicturePath" :src="profile.profilePicturePath" alt="Image de profil" class="profile-img" />
-        <p v-else>Aucune image de profil</p>
-      </div>
-    </div>
-    <div v-else>
-      <p>Chargement...</p>
-    </div>
-  </div>
-</template>
+<script setup lang="ts">
+import { onMounted, ref, computed } from 'vue';
+import { useRouter } from 'vue-router';
+import { api } from '../http-api';
 
-<script lang="ts">
-import { defineComponent, ref, onMounted } from 'vue';
-import { api } from '../http-api'; 
+const userProfile = ref<null | {
+  username: string;
+  email: string;
+  profilePicturePath: string;
+  dateInscription: string;
+  role: string[];
+}>(null);
 
-export default defineComponent({
-  name: 'Profile',
-  setup() {
-    const profile = ref<any>(null);
-    const token = localStorage.getItem('token');  
-    // Fonction pour récupérer le profil
-    const fetchProfile = async () => {
-      if (token) {
-        try {
-          const response = await api.getProfile(token);
-          profile.value = response;
-        } catch (error) {
-          console.error('Erreur lors de la récupération du profil:', error);
-        }
-      } else {
-        console.error('Token non trouvé');
-      }
-    };
+const router = useRouter();
 
-    onMounted(() => {
-      fetchProfile();
-    });
+const fetchUserProfile = async () => {
+  try {
+    // Vérifie que le token est présent dans le localStorage
+    const token = localStorage.getItem("accessToken");
+if (!token) {
+  throw new Error("Token absent");
+}
 
-    return {
-      profile
-    };
+
+    // Envoi du token dans l'en-tête de la requête
+    userProfile.value = await api.getUserProfile();
+  } catch (error: any) {
+    if (error.response?.status === 401) {
+      // L'utilisateur n'est pas authentifié, rediriger vers login
+      router.push('/login');
+    } else {
+      console.error("Erreur lors de la récupération du profil :", error);
+    }
   }
+};
+
+
+onMounted(fetchUserProfile);
+
+const formattedDate = computed(() => {
+  if (!userProfile.value) return '';
+  const date = new Date(userProfile.value.dateInscription);
+  return date.toLocaleDateString('fr-FR');
 });
 </script>
 
+<template>
+  <div v-if="userProfile" class="profile-container">
+    <div class="profile-content">
+      <img
+        v-if="userProfile.profilePicturePath"
+        :src="`http://localhost:8081/${userProfile.profilePicturePath}`"
+        alt="Photo de profil"
+        class="profile-picture"
+      />
+      <h2>{{ userProfile.username }}</h2>
+      <p>Email : {{ userProfile.email }}</p>
+      <p>Inscrit le : {{ formattedDate }}</p>
+      <p>Rôles : {{ userProfile.role.join(', ') }}</p>
+    </div>
+  </div>
+
+  <div v-else class="loading">Chargement du profil...</div>
+</template>
+
+
 <style scoped>
-.profile {
+.profile-container {
+  max-width: 600px;
+  margin: auto;
+  padding: 2rem;
+  background: #f9f9f9;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.profile-content {
   text-align: center;
 }
 
-.profile-img {
+.profile-picture {
   width: 150px;
   height: 150px;
-  border-radius: 50%;
+  border-radius: 100px;
   object-fit: cover;
-  margin-top: 10px;
+  margin-bottom: 1rem;
+}
+
+.loading {
+  text-align: center;
+  margin-top: 50px;
+  font-size: 1.2rem;
 }
 </style>

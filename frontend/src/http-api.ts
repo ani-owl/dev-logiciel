@@ -1,56 +1,52 @@
 import axios, { type AxiosResponse } from 'axios';
 import type { ImageType } from './image';
-import type { Profile } from './profile';
 
 const instance = axios.create({
-  baseURL: "/",
-  timeout: 15000,
+  baseURL: "http://localhost:8081",
+  timeout: 30000,
 });
 
 const responseBody = (response: AxiosResponse) => response.data;
 
+instance.interceptors.request.use(config => {
+  const token = localStorage.getItem("accessToken");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  } else {
+    delete config.headers.Authorization;
+  }
+  return config;
+}, error => {
+  return Promise.reject(error);
+});
+
 const requests = {
-  get: (url: string, param: {}) => instance.get(url, param).then(responseBody),
-  post: (url: string, body: {}) => instance.post(url, body, { headers: { "Content-Type": "multipart/form-data" }, }).then(responseBody),
+  get: (url: string, config: any = {}) => instance.get(url, config).then(responseBody),
+  post: (url: string, body: {}, config: any = {}) => instance.post(url, body, config).then(responseBody),
   put: (url: string, body: {}) => instance.put(url, body).then(responseBody),
   delete: (url: string) => instance.delete(url).then(responseBody)
 };
 
 export const api = {
-  getImageList: (): Promise<ImageType[]> => requests.get('images', {}),
+  // Image endpoints
+  getImageList: (): Promise<ImageType[]> => requests.get('images'),
   getImage: (id: number): Promise<Blob> => requests.get(`images/${id}`, { responseType: "blob" }),
-  createImage: (form: FormData): Promise<ImageType> => requests.post('images', form),
+  createImage: (form: FormData): Promise<ImageType> => requests.post('images', form, { headers: { "Content-Type": "multipart/form-data" } }),
   deleteImage: (id: number): Promise<void> => requests.delete(`images/${id}`),
   getSimilarImageList: (id: number, n: number, descriptor: string): Promise<ImageType[]> => requests.get(`images/${id}/similar`, { params: { number: n, descriptor } }),
-  
-  getProfile: (token: string): Promise<Profile> => {
-    return instance.get('auth/profile', {
-      headers: {
-        'Authorization': `Bearer ${token}`
-      }
-    }).then(response => {
-      // Assurez-vous que l'URL de l'image est correcte
-      if (response.data.profilePicturePath) {
-        // Si le profil a une image de profil, mettez à jour l'URL pour la rendre relative
-        response.data.profilePicturePath = `/uploads/profile-photos/${response.data.profilePicturePath.split('/').pop()}`;
-      }
-      return response.data;  
-    });
-  },
 
-  register: (formData: FormData) =>
-    instance.post('auth/register', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      }
-  }),
+  // Auth endpoints
+  login: (credentials: { username: string, password: string }) => requests.post('login', credentials),
+    register: (formData: FormData) => requests.post('register', formData, { headers: { "Content-Type": "multipart/form-data" } }),
 
+   // Profile endpoints
+  getUserProfile: (): Promise<{ 
+    username: string;
+    email: string;
+    profilePicturePath: string;
+    dateInscription: string;
+    role: string[];
+  }> => requests.get('profile'),
 
-  login: (username: string, password: string) => {
-    return instance.post('auth/login', { username, password });
-  },
-
-  
-  logout: () => { localStorage.removeItem('user'); }
-
-}
+  logout: () => requests.post('logout', {}),
+};
