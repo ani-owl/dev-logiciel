@@ -3,20 +3,34 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, watch, onMounted } from 'vue';
 import { api } from '../http-api';
 
 const props = defineProps<{ id: number }>();
 const imageSrc = ref('');
 
-onMounted(() => {
+// Function to load the image
+const loadImage = () => {
   api.getImage(props.id)
     .then((data: Blob) => {
-      imageSrc.value = URL.createObjectURL(data);
+      const url = URL.createObjectURL(data);
+      console.log("Image BLOB:", data);
+      console.log("Image URL:", url);
+      imageSrc.value = url;
     })
     .catch(e => {
-      console.log(e.message);
+      console.log("Erreur lors du chargement de l'image :", e.message);
     });
+};
+
+// Load the image when the component is mounted
+onMounted(() => {
+  loadImage();
+});
+
+// Watch for changes in the `id` prop and reload the image
+watch(() => props.id, () => {
+  loadImage();
 });
 </script>
 

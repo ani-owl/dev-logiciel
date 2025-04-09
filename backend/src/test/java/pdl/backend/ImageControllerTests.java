@@ -38,7 +38,7 @@ public class ImageControllerTests {
 		ReflectionTestUtils.setField(Image.class, "count", Long.valueOf(0));
 	}
 
- /* 
+ /*
 	@Test
 @Order(1)
 public void getImageListShouldReturnSuccess() throws Exception {

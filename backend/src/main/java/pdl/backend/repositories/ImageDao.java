@@ -3,7 +3,6 @@ package pdl.backend.repositories;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.io.File;
 import java.io.IOException;
@@ -27,7 +26,7 @@ public class ImageDao implements Dao<Image> {
         this.imageRepository = imageRepository;
 
         // Load the initial image from the classpath if it exists
-        final ClassPathResource imgFile = new ClassPathResource("test.jpg");
+        final ClassPathResource imgFile = new ClassPathResource("testo.jpg");
         try {
             if (imgFile.exists()) { // Check if the file exists
                 Path filePath = imgFile.getFile().toPath();
@@ -39,13 +38,13 @@ public class ImageDao implements Dao<Image> {
                 String rgbHistogram = ImageCalc.calculateRgbHistogram(fileContent);
 
                 // Create the Image object with the file path
-                Image img = new Image("test.jpg", absolutePath, hueSaturationHistogram, rgbHistogram);
+                Image img = new Image("testo.jpg", absolutePath, hueSaturationHistogram, rgbHistogram);
                 imageRepository.save(img);
             } else {
-                System.err.println("Warning: test.jpg not found in classpath.");
+                System.err.println("Warning: testo.jpg not found in classpath.");
             }
         } catch (final IOException e) {
-            System.err.println("Error loading test.jpg: " + e.getMessage());
+            System.err.println("Error loading testo.jpg: " + e.getMessage());
         }
     }
 
@@ -72,6 +71,12 @@ public class ImageDao implements Dao<Image> {
         } else {
             System.err.println("Update failed: no valid parameters provided.");
         }
+    }
+    
+    // Surcharge de la méthode update pour accepter uniquement un objet Image
+    // Cette méthode est utilisée pour mettre à jour les métadonnées d'image
+    public void update(final Image img) {
+        imageRepository.save(img);
     }
 
     @Override

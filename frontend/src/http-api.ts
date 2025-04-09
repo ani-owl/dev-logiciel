@@ -7,13 +7,25 @@ const instance = axios.create({
 });
 
 const responseBody = (response: AxiosResponse) => response.data;
+instance.interceptors.request.use(config => {
+  const token = localStorage.getItem("accessToken");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  } else {
+    delete config.headers.Authorization;
+  }
+  return config;
+}, error => {
+  return Promise.reject(error);
+});
 
 const requests = {
-  get: (url: string, param: {}) => instance.get(url, param).then(responseBody),
-  post: (url: string, body: {}) => instance.post(url, body, { headers: { "Content-Type": "multipart/form-data" }, }).then(responseBody),
+  get: (url: string, config: any = {}) => instance.get(url, config).then(responseBody),
+  post: (url: string, body: {}, config: any = {}) => instance.post(url, body, config).then(responseBody),
   put: (url: string, body: {}) => instance.put(url, body).then(responseBody),
   delete: (url: string) => instance.delete(url).then(responseBody)
 };
+
 
 export const api = {
   getImageList: (): Promise<ImageType[]> => requests.get('images', {}),
@@ -22,29 +34,20 @@ export const api = {
   deleteImage: (id: number): Promise<void> => requests.delete(`images/${id}`),
   getSimilarImageList: (id: number, n: number, descriptor: string): Promise<ImageType[]> => requests.get(`images/${id}/similar`, { params: { number: n, descriptor } }),
   
-  login: (credentials: { username: string, password: string }) => instance.post('auth/login', credentials),
 
- // Modifier la méthode 'register' pour utiliser 'application/json' au lieu de 'multipart/form-data'
-  // Modifier la méthode 'register' pour utiliser 'application/json' au lieu de 'multipart/form-data'
-  // Corriger la méthode register pour envoyer confirmPassword
-  /*register: (username: string, password: string, confirmPassword: string) => 
-    instance.post('auth/register', 
-      { username, password, confirmPassword }, 
-      {
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      }
-    ),
-  },*/
 
-  register: (formData: FormData) =>
-    instance.post('auth/register', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      }
-    }),
-  }
-  
-    /*login: (username: string, password: string) => requests.post('auth/login', { username, password }),
-  logout: () => { localStorage.removeItem('user'); }*/
+  // Auth endpoints
+  login: (credentials: { username: string, password: string }) => requests.post('login', credentials),
+  register: (formData: FormData) => requests.post('register', formData, { headers: { "Content-Type": "multipart/form-data" } }),
+
+   // Profile endpoints
+  getUserProfile: (): Promise<{ 
+    username: string;
+    email: string;
+    profilePicturePath: string;
+    dateInscription: string;
+    role: string[];
+  }> => requests.get('profile'),
+
+  logout: () => requests.post('logout', {}),
+};

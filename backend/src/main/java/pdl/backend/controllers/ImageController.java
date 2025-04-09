@@ -131,10 +131,16 @@ public class ImageController {
 
     @RequestMapping(value = "/images", method = RequestMethod.GET, produces = "application/json")
     @ResponseBody
-    public ArrayNode getImageList() {
+    public ArrayNode getImageList(@RequestParam(value = "name", required = false) String nameFilter) {
         List<Image> images = imageDao.retrieveAll();
-        ArrayNode nodes = mapper.createArrayNode();
 
+        // Si un filtre de nom est fourni, on filtre la liste
+        if (nameFilter != null && !nameFilter.isEmpty()) {
+            String filterLower = nameFilter.toLowerCase();
+            images.removeIf(image -> !image.getName().toLowerCase().contains(filterLower));
+        }
+
+        ArrayNode nodes = mapper.createArrayNode();
         for (Image image : images) {
             ObjectNode objectNode = mapper.createObjectNode();
             objectNode.put("id", image.getId());
@@ -143,6 +149,7 @@ public class ImageController {
             objectNode.put("size", image.getSize());
             nodes.add(objectNode);
         }
+
         return nodes;
     }
 
@@ -193,7 +200,38 @@ public class ImageController {
 
         return ResponseEntity.ok(responseArray);
     }
+    // @RequestMapping(value = "/images/search", method = RequestMethod.GET, produces = "application/json")
+    // @ResponseBody
+    // public ResponseEntity<?> searchImagesByName(@RequestParam("name") String name) {
+    //     if (name == null || name.isEmpty()) {
+    //         return new ResponseEntity<>("The 'name' parameter is missing or invalid.", HttpStatus.BAD_REQUEST);
+    //     }
 
+    //     List<Image> images = imageDao.retrieveAll();
+    //     List<Image> filteredImages = new ArrayList<>();
+
+    //     for (Image image : images) {
+    //         if (image.getName().toLowerCase().contains(name.toLowerCase())) {
+    //             filteredImages.add(image);
+    //         }
+    //     }
+
+    //     if (filteredImages.isEmpty()) {
+    //         return new ResponseEntity<>("No images found matching the name.", HttpStatus.NOT_FOUND);
+    //     }
+
+    //     ArrayNode responseArray = mapper.createArrayNode();
+    //     for (Image img : filteredImages) {
+    //         ObjectNode objectNode = mapper.createObjectNode();
+    //         objectNode.put("id", img.getId());
+    //         objectNode.put("name", img.getName());
+    //         objectNode.put("type", getMediaTypeFromExtension(img.getName()).toString());
+    //         objectNode.put("size", img.getSize());
+    //         responseArray.add(objectNode);
+    //     }
+
+    //     return ResponseEntity.ok(responseArray);
+    // }
     private MediaType getMediaTypeFromExtension(String filename) {
         int lastDotIndex = filename.lastIndexOf(".");
         if (lastDotIndex == -1 || lastDotIndex == filename.length() - 1) {
