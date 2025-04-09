@@ -72,6 +72,12 @@ public class ImageDao implements Dao<Image> {
             System.err.println("Update failed: no valid parameters provided.");
         }
     }
+    
+    // Surcharge de la méthode update pour accepter uniquement un objet Image
+    // Cette méthode est utilisée pour mettre à jour les métadonnées d'image
+    public void update(final Image img) {
+        imageRepository.save(img);
+    }
 
     @Override
     public void delete(final Image img) {

@@ -1,13 +1,27 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { api } from '../http-api';
 import type { ImageType } from '../image';
 import Image from './Image.vue';
+import ImageMetadata from './ImageMetadata.vue';
+import ImageSearch from './ImageSearch.vue';
 import { Carousel, Slide, Pagination } from 'vue3-carousel';
 import 'vue3-carousel/dist/carousel.css';
 
 const imageList = ref<ImageType[]>([]);
-const selectedImageIndex = ref(0); 
+const selectedImageIndex = ref(0);
+const showMetadata = ref(false);
+const showSearch = ref(false);
+const viewMode = ref('gallery'); // 'gallery' ou 'search'
+
+// L'ID de l'image actuellement sélectionnée
+const selectedImageId = computed(() => {
+  if (imageList.value.length === 0 || selectedImageIndex.value < 0 || selectedImageIndex.value >= imageList.value.length) {
+    return -1;
+  }
+  return imageList.value[selectedImageIndex.value].id;
+});
+
 api.getImageList()
   .then((data) => {
     imageList.value = data;
@@ -61,12 +75,67 @@ const uploadImage = () => {
   window.location.href = '/upload';  // Assure-toi que la route "/upload" existe dans ton projet
 };
 
+const toggleMetadata = () => {
+  showMetadata.value = !showMetadata.value;
+  // Si on montre les métadonnées, on cache la recherche
+  if (showMetadata.value) {
+    showSearch.value = false;
+  }
+};
+
+const toggleSearch = () => {
+  showSearch.value = !showSearch.value;
+  // Si on montre la recherche, on cache les métadonnées
+  if (showSearch.value) {
+    showMetadata.value = false;
+  }
+};
+
+const handleMetadataUpdated = async () => {
+  // Rafraîchir la liste des images après la mise à jour des métadonnées
+  try {
+    const updatedImageList = await api.getImageList();
+    imageList.value = updatedImageList;
+  } catch (e) {
+    console.error('Erreur lors du rafraîchissement de la liste des images:', e);
+  }
+};
+
+const handleImageSelected = (imageId: number) => {
+  // Trouver l'index de l'image sélectionnée
+  const index = imageList.value.findIndex(img => img.id === imageId);
+  if (index !== -1) {
+    selectImage(index);
+    showSearch.value = false;
+  }
+};
+
 </script>
 
 <template>
   <section>
     <div class="container">
-      <div class="carousel">
+      <div class="gallery-header">
+        <h2>Galerie d'images</h2>
+        <div class="gallery-actions">
+          <button @click="toggleMetadata" class="action-btn" :class="{ active: showMetadata }">
+            <span class="icon">📋</span> Métadonnées
+          </button>
+          <button @click="toggleSearch" class="action-btn" :class="{ active: showSearch }">
+            <span class="icon">🔍</span> Recherche
+          </button>
+          <button class="action-btn upload-btn" @click="uploadImage">
+            <span class="icon">📤</span> Ajouter
+          </button>
+        </div>
+      </div>
+
+      <ImageSearch 
+        v-if="showSearch" 
+        @image-selected="handleImageSelected" 
+      />
+      
+      <div class="carousel" v-show="!showSearch">
         <carousel 
           :items-to-show="1" 
           :wrap-around="false" 
@@ -98,11 +167,13 @@ const uploadImage = () => {
             </label>
           </li>
         </ul>
-
-        <!-- Bouton d'upload -->
-        <button class="upload-btn" @click="uploadImage">
-          📤 Ajouter une image
-        </button>
+        
+        <!-- Affichage des métadonnées -->
+        <ImageMetadata 
+          v-if="showMetadata && selectedImageId !== -1" 
+          :image-id="selectedImageId"
+          @metadata-updated="handleMetadataUpdated"
+        />
       </div>
     </div>
   </section>
@@ -224,6 +295,51 @@ const uploadImage = () => {
 }
 
 .upload-btn:hover {
-  background: #333;
+  background: #555;
+}
+
+.gallery-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 0 10px;
+}
+
+.gallery-header h2 {
+  margin: 0;
+  color: var(--primary-color, #333);
+  font-size: 1.8rem;
+}
+
+.gallery-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 6px;
+  background-color: var(--button-background, #333);
+  color: var(--button-text, white);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.action-btn.active {
+  background-color: var(--accent-color, #0056b3);
+}
+
+.icon {
+  font-size: 1.2em;
 }
 </style>

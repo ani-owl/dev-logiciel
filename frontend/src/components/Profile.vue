@@ -17,11 +17,9 @@ const fetchUserProfile = async () => {
   try {
     // Vérifie que le token est présent dans le localStorage
     const token = localStorage.getItem("accessToken");
-if (!token) {
-  throw new Error("Token absent");
-}
-
-
+  if (!token) {
+    throw new Error("Token absent");
+  }
     // Envoi du token dans l'en-tête de la requête
     userProfile.value = await api.getUserProfile();
   } catch (error: any) {
