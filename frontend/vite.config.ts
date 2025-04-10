@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       '^/images': {
-        target: 'http://localhost:8082', // Backend Spring Boot
+        target: 'http://localhost:8083', // Backend Spring Boot
       },
     },
   },

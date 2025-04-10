@@ -74,7 +74,8 @@ public class WebSecurityConfig  {
           "/gallery",
           "/upload",
           "/similarity",
-          "/images/**",     
+          "/images/**",
+          "/images",     
           "/static/**", 
           "/assets/**"
       ).permitAll()
@@ -97,7 +98,7 @@ public class WebSecurityConfig  {
         CorsConfiguration configuration = new CorsConfiguration();
        configuration.setAllowedOrigins(Arrays.asList(
                "http://localhost:5173",  
-               "http://localhost:8082"   
+               "http://localhost:8083"   
            ));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type" ,  "Cache-Control"));

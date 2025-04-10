@@ -2,9 +2,12 @@
 import { ref } from 'vue';
 import { api } from '../http-api';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from '../authStore';
 import clientImage from '../assets/client02.png';
 
 const router = useRouter();
+const authStore = useAuthStore();
+
 const username = ref('');
 const password = ref('');
 const error = ref('');
@@ -14,12 +17,13 @@ const handleLogin = async () => {
   try {
     const res = await api.login({ username: username.value, password: password.value });
     localStorage.setItem("accessToken", res.accessToken);
+    authStore.login(username.value); // Update the auth store
     success.value = "Connexion réussie ! Redirection...";
     error.value = '';
 
     setTimeout(() => {
-      router.push('/profile');
-    }, 1000); // petite pause pour afficher le message
+      router.push('/'); // Redirect to the main page
+    }, 1000); // Small delay to show the success message
   } catch (err) {
     error.value = "Échec de la connexion : nom d'utilisateur ou mot de passe invalide.";
     success.value = '';
@@ -36,28 +40,28 @@ const handleLogin = async () => {
             <div class="row">
               <div class="col-lg-6 d-flex justify-content-center align-items-center">
                 <div class="form form-content">
-                  <form @submit.prevent="handleLogin">
-                    <h1 class="login-title">Connexion</h1>
+            <form @submit.prevent="handleLogin">
+              <h1 class="login-title">Connexion</h1>
 
-                    <div v-if="error" class="alert alert-danger">
-                      {{ error }}
-                    </div>
-                    <div v-if="success" class="alert alert-success">
-                      {{ success }}
-                    </div>
+              <div v-if="error" class="alert alert-danger">
+                {{ error }}
+              </div>
+              <div v-if="success" class="alert alert-success">
+                {{ success }}
+              </div>
 
-                    <div class="field input-field">
-                      <input v-model="username" type="text" placeholder="Nom d'utilisateur" class="input" required autofocus />
-                    </div>
+              <div class="field input-field">
+                <input v-model="username" type="text" placeholder="Nom d'utilisateur" class="input" required autofocus />
+              </div>
 
-                    <div class="field input-field">
-                      <input v-model="password" type="password" placeholder="Mot de passe" class="password" required />
-                    </div>
+              <div class="field input-field">
+                <input v-model="password" type="password" placeholder="Mot de passe" class="password" required />
+              </div>
 
-                    <div class="field button-field">
-                      <button type="submit" class="btn btn-primary">Se connecter</button>
-                    </div>
-                  </form>
+              <div class="field button-field">
+                <button type="submit" class="btn btn-primary">Se connecter</button>
+              </div>
+            </form>
 
                   <div class="form-link mt-2 text-center">
                     <span>Vous n'avez pas de compte ? 
@@ -77,7 +81,6 @@ const handleLogin = async () => {
     </section>
   </main>
 </template>
-
 
 <style scoped>
 /* Style de la section principale */

@@ -20,9 +20,13 @@ const routes: Array<RouteRecordRaw> = [
     component: () => import('@/components/Register.vue') ,
     props: true
   },
-    
+  {
+    path: "/profile",
+    name: "profile",
+    component: () => import("./components/Profile.vue"),
+    props:true // Use the main layout
+  },
 ];
-
 const router = createRouter({
   history: createWebHistory(),
   routes,

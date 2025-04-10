@@ -1,24 +1,39 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { useAuthStore } from './authStore';
+
 import Search from './components/Search.vue';
 import User from './components/User.vue';
 import { api } from './http-api';
 import type { ImageType } from './image';
 
+//route fixing 
+import { useRoute } from 'vue-router';
+
+const route = useRoute();
+
+const isAuthPage = computed(() =>
+  route.path === '/login' || route.path === '/register'
+);
+
 const imageList = ref<ImageType[]>([]);
+const authStore = useAuthStore();
+const filteredImages = ref<ImageType[]>([]);
+const router = useRouter();
 
 api.getImageList()
   .then(data => imageList.value = data)
   .catch(e => console.error('Error loading images:', e.message));
 
-const filteredImages = ref<ImageType[]>([]);
 function updateFilteredImages(newFilteredImages: ImageType[]) {
   filteredImages.value = newFilteredImages;
 }
-const router = useRouter();
-const searchRef = ref();
 
+const handleLogout = () => {
+  authStore.logout();
+  router.push('/login'); // Redirect to the login page
+};
 
 // Login dropdown logic
 const showDropdown = ref(false);
@@ -33,29 +48,34 @@ function goTo(route: string) {
 
 <template>
   <div id="app">
-    <!-- Logo -->
-    <div class="logo">v2g</div>
-
-    <!-- Login Dropdown -->
-    <div class="top-right">
-      <button class="login-button" @click="toggleDropdown">Login</button>
-      <div v-if="showDropdown" class="dropdown-menu">
-        <button @click="goTo('/login')">Connexion</button>
-        <button @click="goTo('/register')">Inscription</button>
+    <!-- Logo and Login/Logout only shown if NOT on login/register -->
+    <template v-if="!isAuthPage">
+      <div class="logo">v2g</div>
+      <div class="top-right">
+        <template v-if="authStore.isAuthenticated">
+          <button class="login-button" @click="handleLogout">Logout</button>
+        </template>
+        <template v-else>
+          <button class="login-button" @click="toggleDropdown">Login</button>
+          <div v-if="showDropdown" class="dropdown-menu">
+            <button @click="goTo('/login')">Connexion</button>
+            <button @click="goTo('/register')">Inscription</button>
+          </div>
+        </template>
       </div>
-    </div>
 
-    <!-- Search Section -->
-    <Search
-      :image-list="imageList"
-      @filtered-images-updated="updateFilteredImages"
-    />
+      <!-- Search Section -->
+      <Search
+        :image-list="imageList"
+        @filtered-images-updated="updateFilteredImages"
+      />
+    </template>
 
     <!-- Main Content -->
     <div class="main-container">
       <div class="content">
         <router-view />
-        <User :filtered-images="filteredImages" />
+        <User v-if="!isAuthPage" :filtered-images="filteredImages" />
       </div>
     </div>
   </div>

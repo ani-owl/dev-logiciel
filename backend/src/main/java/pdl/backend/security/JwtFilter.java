@@ -79,7 +79,8 @@ public class JwtFilter extends OncePerRequestFilter {
                  || path.equals("/register") 
                  || path.equals("/profile")
                  || path.equals("/index.html")
-                 || path.startsWith("/images/") 
+                 || path.startsWith("/images/")
+                 || path.equals("/images")
                  || path.startsWith("/assets/");
                 // || path.equals("/api/test");
       }

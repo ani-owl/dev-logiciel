@@ -47,7 +47,7 @@ const formattedDate = computed(() => {
     <div class="profile-content">
       <img
         v-if="userProfile.profilePicturePath"
-        :src="`http://localhost:8082/${userProfile.profilePicturePath}`"
+        :src="`http://localhost:8083/${userProfile.profilePicturePath}`"
         alt="Photo de profil"
         class="profile-picture"
       />
