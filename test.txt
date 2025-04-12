@@ -3,3 +3,26 @@ pour tetser register avec photo de profile
 curl -X POST http://localhost:8081/auth/register   -F "username=abedhouchee"   -F "password=Password123"   -F "confirmPassword=Password123"   -F "profilePicture=@/net/cremi/abedhouche/espaces/travail/logiciel/pdl-client-serveur/pdl-client-serveur/backend/images/nature1.jpeg"
 
 
+curl -X POST http://localhost:8084/register -F "username=karima0" -F "email=karima0@gmail.com" -F "password=karima123" -F "roles=[\"user\"]"
+
+curl -X POST http://localhost:8084/login -H "Content-Type: application/json" -d '{
+    "username": "karima0",
+    "password": "karima123"
+}'
+
+curl -X POST http://localhost:8084/logout -H "Authorization: Bearer f1fqj2TxQeNKHQTt2-XXaPIJuKQrVP3A8QQCpCN2qXQ"
+
+"Content-Type: application/json" -d
+
+curl -X GET "http://localhost:8084/profile" \
+     -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJrYXJpbWEwIiwiaWF0IjoxNzQ0MzcyNDkzLCJleHAiOjE3NDQ0NTg4OTN9.xWnuX80zTU7VxqX_z3N-zk9QGTCUjxWy2vzhOLo6R18" \
+     -H "Content-Type: application/json"
+
+
+curl -X PUT "http://localhost:8084/profile/update" \
+     -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJrYXJpbWEwIiwiaWF0IjoxNzQ0MzcyNDkzLCJleHAiOjE3NDQ0NTg4OTN9.xWnuX80zTU7VxqX_z3N-zk9QGTCUjxWy2vzhOLo6R18" \
+     -H "Content-Type: application/json" \
+     -d '{
+           "username": "new_kareem",
+           "email": "new_kareem@example.com"
+         }'

@@ -11,14 +11,17 @@ import type { ImageType } from './image';
 //route fixing 
 import { useRoute } from 'vue-router';
 
+
+const authStore = useAuthStore();
+authStore.initializeFromStorage();
+
 const route = useRoute();
 
 const isAuthPage = computed(() =>
-  route.path === '/login' || route.path === '/register'
+  route.path === '/login' || route.path === '/register' || route.path === '/profile' || route.path === '/update-profile'
 );
 
 const imageList = ref<ImageType[]>([]);
-const authStore = useAuthStore();
 const filteredImages = ref<ImageType[]>([]);
 const router = useRouter();
 
@@ -53,6 +56,7 @@ function goTo(route: string) {
       <div class="logo">v2g</div>
       <div class="top-right">
         <template v-if="authStore.isAuthenticated">
+          <button class="login-button" @click="goTo('/profile')">Profile</button>
           <button class="login-button" @click="handleLogout">Logout</button>
         </template>
         <template v-else>

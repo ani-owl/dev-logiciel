@@ -54,6 +54,18 @@ public class AuthController {
     /**
      * Méthode pour la connexion de l'utilisateur
      */
+
+
+    /**
+     * Endpoint pour la connexion d'un utilisateur.
+     * 
+     * Cette méthode vérifie les informations d'identification de l'utilisateur (nom d'utilisateur et mot de passe),
+     * génère un jeton JWT pour l'utilisateur authentifié et retourne ce jeton ainsi que les informations
+     * de l'utilisateur (ID, nom, email, rôles, etc.)
+     * 
+     * @param authRequest Contient le nom d'utilisateur et le mot de passe de l'utilisateur pour l'authentification
+     * @return Un objet JwtResponse contenant le jeton d'accès et les informations de l'utilisateur
+     */
     @PostMapping("/login")
     public ResponseEntity<?> loginUser(@RequestBody AuthRequest authRequest) {
         Authentication authentication = authenticationManager.authenticate(
@@ -84,10 +96,23 @@ public class AuthController {
     /**
      * Méthode pour l'enregistrement d'un nouvel utilisateur
      */
-    
+     /**
+     * Endpoint pour l'enregistrement d'un nouvel utilisateur.
+     * 
+     * Cette méthode permet d'enregistrer un nouvel utilisateur, de vérifier si le nom d'utilisateur et l'email
+     * existent déjà dans la base de données, de créer un nouvel utilisateur avec les rôles appropriés, et de
+     * sauvegarder une photo de profil si elle est fournie.
+     * 
+     * @param username Le nom d'utilisateur de l'utilisateur à enregistrer
+     * @param email L'email de l'utilisateur
+     * @param password Le mot de passe de l'utilisateur (qui sera encodé)
+     * @param strRoles Les rôles de l'utilisateur sous forme de chaîne (par exemple "user", "admin")
+     * @param file La photo de profil de l'utilisateur (optionnelle)
+     * @return Une réponse contenant le succès ou l'échec de l'enregistrement
+     */
         
-@PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-public ResponseEntity<?> registerUser(
+  @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+  public ResponseEntity<?> registerUser(
     @RequestParam("username") String username,
     @RequestParam("email") String email,
     @RequestParam("password") String password,
@@ -155,6 +180,15 @@ public ResponseEntity<?> registerUser(
     }
 }
 
+  /**
+     * Endpoint pour récupérer le profil de l'utilisateur connecté.
+     * 
+     * Cette méthode permet de récupérer les informations du profil de l'utilisateur actuellement authentifié,
+     * y compris le nom d'utilisateur, l'email, la photo de profil et les rôles.
+     * 
+     * @return Les informations du profil de l'utilisateur connecté
+     */
+
 
 @GetMapping("/profile")
 public ResponseEntity<?> getUserProfile() {
@@ -182,6 +216,16 @@ public ResponseEntity<?> getUserProfile() {
     return ResponseEntity.ok(userProfile);
 }
 
+
+ /**
+     * Endpoint pour mettre à jour les informations du profil de l'utilisateur connecté.
+     * 
+     * Cette méthode permet de modifier les informations du profil de l'utilisateur connecté (nom d'utilisateur, email,
+     * photo de profil). Si un des nouveaux champs est déjà pris par un autre utilisateur, une erreur est retournée.
+     * 
+     * @param updateRequest Contient les nouvelles informations du profil à mettre à jour
+     * @return Une réponse indiquant si la mise à jour a réussi ou échoué
+     */
 
  @PutMapping("/profile/update")
 public ResponseEntity<?> updateUserProfile(@RequestBody AuthRequest updateRequest) {
@@ -219,6 +263,15 @@ public ResponseEntity<?> updateUserProfile(@RequestBody AuthRequest updateReques
     return ResponseEntity.ok("Profil mis à jour avec succès.");
 }
 
+
+/**
+     * Endpoint pour déconnecter un utilisateur.
+     * 
+     * Cette méthode permet de supprimer le contexte d'authentification de l'utilisateur actuellement connecté
+     * et de marquer la déconnexion comme réussie.
+     * 
+     * @return Un message indiquant que la déconnexion a été effectuée avec succès
+     */
 
 @PostMapping("/logout")
 public ResponseEntity<?> logoutUser() {

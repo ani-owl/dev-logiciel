@@ -7,7 +7,13 @@ export default defineConfig({
   server: {
     proxy: {
       '^/images': {
-        target: 'http://localhost:8083', // Backend Spring Boot
+        target: 'http://localhost:8084', // Backend Spring Boot
+      },
+
+      '/api': {
+        target: 'http://localhost:8084',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, '')
       },
     },
   },

@@ -74,13 +74,14 @@ public class WebSecurityConfig  {
           "/gallery",
           "/upload",
           "/similarity",
+          "/images",
           "/images/**",
-          "/images",     
+          "/image/**",     
           "/static/**", 
           "/assets/**"
+         // "/profile"
       ).permitAll()
-      .requestMatchers("/profile")  // "/profile" nécessite une authentification
-                .authenticated()
+      .requestMatchers("/profile").authenticated() 
       .anyRequest().authenticated()
     );
     http.cors(cors -> cors.configurationSource(corsConfigurationSource()));
@@ -97,11 +98,14 @@ public class WebSecurityConfig  {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
        configuration.setAllowedOrigins(Arrays.asList(
-               "http://localhost:5173",  
-               "http://localhost:8083"   
+               "http://localhost:5173"   
            ));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type" ,  "Cache-Control"));
+        configuration.setExposedHeaders(Arrays.asList("Authorization"));
+        configuration.setAllowCredentials(true); // Si vous utilisez des cookies
+        configuration.setMaxAge(3600L); // Durée de vie du cache CORS (en secondes)
+        configuration.setAllowedOriginPatterns(Arrays.asList("*")); // Autoriser toutes les origines
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**" , configuration);
         return source;

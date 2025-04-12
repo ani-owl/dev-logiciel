@@ -26,7 +26,7 @@ public class ImageDao implements Dao<Image> {
         this.imageRepository = imageRepository;
 
         // Load the initial image from the classpath if it exists
-        final ClassPathResource imgFile = new ClassPathResource("testo.jpg");
+        final ClassPathResource imgFile = new ClassPathResource("test.jpg");
         try {
             if (imgFile.exists()) { // Check if the file exists
                 Path filePath = imgFile.getFile().toPath();
@@ -38,13 +38,13 @@ public class ImageDao implements Dao<Image> {
                 String rgbHistogram = ImageCalc.calculateRgbHistogram(fileContent);
 
                 // Create the Image object with the file path
-                Image img = new Image("testo.jpg", absolutePath, hueSaturationHistogram, rgbHistogram);
+                Image img = new Image("test.jpg", absolutePath, hueSaturationHistogram, rgbHistogram);
                 imageRepository.save(img);
             } else {
-                System.err.println("Warning: testo.jpg not found in classpath.");
+                System.err.println("Warning: test.jpg not found in classpath.");
             }
         } catch (final IOException e) {
-            System.err.println("Error loading testo.jpg: " + e.getMessage());
+            System.err.println("Error loading test.jpg: " + e.getMessage());
         }
     }
 

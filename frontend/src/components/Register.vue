@@ -1,3 +1,4 @@
+
 <template>
   <main id="main" class="main-login">
     <section class="section">
@@ -26,8 +27,19 @@
                     </div>
 
                     <!-- Champ mot de passe -->
-                    <div class="field input-field">
-                      <input v-model="password" type="password" placeholder="Mot de passe" class="password" required />
+                    <div class="field input-field position-relative">
+                      <input 
+                        v-model="password" 
+                        :type="passwordVisible ? 'text' : 'password'" 
+                        placeholder="Mot de passe" 
+                        class="password" 
+                        required 
+                      />
+                      <!-- Bouton pour afficher/masquer le mot de passe -->
+                      <button type="button" @click="togglePasswordVisibility" class="password-toggle-btn">
+                        <span v-if="passwordVisible">👁️</span>
+                        <span v-else>🙈</span>
+                      </button>
                     </div>
 
                     <!-- Champ photo -->
@@ -71,7 +83,13 @@ const username = ref('');
 const email = ref('');
 const password = ref('');
 const photo = ref<File | null>(null);
-const error = ref(''); // Erreur pour l'inscription
+const error = ref(''); 
+const passwordVisible = ref(false);  
+
+// Fonction pour basculer la visibilité du mot de passe
+const togglePasswordVisibility = () => {
+  passwordVisible.value = !passwordVisible.value;
+};
 
 const handleFileChange = (event: Event) => {
   const input = event.target as HTMLInputElement;
@@ -80,7 +98,22 @@ const handleFileChange = (event: Event) => {
   }
 };
 
+// Fonction de validation du mot de passe
+const validatePassword = (password: string) => {
+  const minLengthValid = password.length >= 8;
+  const containsLetter = /[a-zA-Z]/.test(password);
+  const containsNumber = /[0-9]/.test(password);
+  
+  return minLengthValid && containsLetter && containsNumber;
+};
+
 const handleRegister = async () => {
+  // Validation du mot de passe
+  if (!validatePassword(password.value)) {
+    error.value = "Le mot de passe doit contenir au moins 8 caractères, avec des lettres et des chiffres.";
+    return;  // Ne pas soumettre si la validation échoue
+  }
+
   try {
     const formData = new FormData();
     formData.append('username', username.value);
@@ -92,9 +125,9 @@ const handleRegister = async () => {
 
     const response = await api.register(formData);
     alert('Inscription réussie!');
-    router.push('/login');  // Redirige vers la page de connexion après inscription réussie
+    router.push('/login');  
   } catch (err) {
-    error.value = "Erreur lors de l'inscription, veuillez réessayer."; // Affichage d'erreur
+    error.value = "Erreur lors de l'inscription, veuillez réessayer."; 
   }
 };
 </script>
@@ -197,4 +230,18 @@ const handleRegister = async () => {
   justify-content: center;
   align-items: center;
 }
+
+/* Style pour le bouton d'affichage du mot de passe */
+.password-toggle-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #380244;
+  position: absolute;
+  right: 10px;  /* Vous pouvez ajuster cette valeur si nécessaire */
+  top: 12px;    /* Ajuste cette valeur pour centrer le bouton avec le champ */
+  z-index: 10;  /* Assure que le bouton soit au-dessus du champ de texte */
+}
+
 </style>

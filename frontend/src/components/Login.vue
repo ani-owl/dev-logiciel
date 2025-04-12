@@ -16,13 +16,20 @@ const success = ref('');
 const handleLogin = async () => {
   try {
     const res = await api.login({ username: username.value, password: password.value });
+    
+    console.log("Token reçu :", res.accessToken);
+
+     
+
     localStorage.setItem("accessToken", res.accessToken);
-    authStore.login(username.value); // Update the auth store
+    authStore.login(res);
+
+    //authStore.login(username.value); // Update the auth store
     success.value = "Connexion réussie ! Redirection...";
     error.value = '';
 
     setTimeout(() => {
-      router.push('/'); // Redirect to the main page
+      router.push('/profile'); // Redirect to the main page
     }, 1000); // Small delay to show the success message
   } catch (err) {
     error.value = "Échec de la connexion : nom d'utilisateur ou mot de passe invalide.";

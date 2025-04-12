@@ -10,8 +10,8 @@ public class AuthRequest {
     private String password;
     private Set<String> role;
 
-    private String profilePicturePath; // <- ajouté
-    private LocalDateTime dateInscription; // <- ajouté (optionnel, voir en bas)
+    private String profilePicturePath; 
+    private LocalDateTime dateInscription; 
 
     // Getters et setters
     public String getUsername() {

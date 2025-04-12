@@ -21,6 +21,23 @@ import pdl.backend.security.JwtUtils;
 import pdl.backend.services.AuthService;
 
 
+/**
+ * Filtre de sécurité personnalisé qui intercepte chaque requête HTTP pour valider le token JWT.
+ * 
+ * Ce filtre extrait le token JWT à partir de l'en-tête "Authorization" et le valide.
+ * Si le token est valide, il extrait les informations de l'utilisateur et les place dans le contexte de sécurité de Spring.
+ * Si le token est invalide ou expiré, une réponse HTTP 401 Unauthorized est envoyée.
+ * 
+ * Ce filtre est utilisé pour protéger les ressources de l'application en s'assurant que seules les requêtes authentifiées
+ * peuvent y accéder.
+ * 
+ * Ce filtre ne s'applique pas aux routes d'authentification, comme /login, /register, etc.
+ * 
+ * @see JwtUtils
+ * @see AuthService
+ */
+
+
 @Component
 public class JwtFilter extends OncePerRequestFilter {
 
@@ -31,6 +48,22 @@ public class JwtFilter extends OncePerRequestFilter {
       private AuthService authservice;
     
       private static final Logger logger = LoggerFactory.getLogger(JwtFilter.class);
+
+
+        /**
+     * Méthode principale du filtre.
+     * 
+     * Elle intercepte chaque requête HTTP, extrait le token JWT (s'il existe),
+     * le valide, et définit l'utilisateur authentifié dans le contexte de sécurité.
+     * 
+     * Si le token est invalide ou absent, la requête est rejetée avec une erreur 401.
+     *
+     * @param request Requête HTTP entrante
+     * @param response Réponse HTTP sortante
+     * @param filterChain Chaîne des filtres à exécuter
+     * @throws ServletException En cas d'erreur liée au servlet
+     * @throws IOException En cas d'erreur d'entrée/sortie
+     */
     
       @Override
       protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -39,17 +72,20 @@ public class JwtFilter extends OncePerRequestFilter {
 
             try {
               String jwt = parseJwt(request);
+              logger.debug("JWT extracted: {}", jwt); 
               if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
-                  String username = jwtUtils.getUserNameFromJwtToken(jwt);
-                  UserDetails userDetails = authservice.loadUserByUsername(username);
-                  UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-                  authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                  SecurityContextHolder.getContext().setAuthentication(authentication);
-              } else {
-                  logger.warn("JWT Token is invalid or expired");
-                  response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
-                  return;  // retour immédiat si l'authentification échoue
-              }
+                logger.debug("JWT is valid");
+                String username = jwtUtils.getUserNameFromJwtToken(jwt);
+                logger.debug("Username extracted from JWT: {}", username);
+                UserDetails userDetails = authservice.loadUserByUsername(username);
+                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(authentication);
+            } else {
+                logger.warn("JWT Token is invalid or expired");
+                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
+                return;
+            }
           } catch (Exception e) {
               logger.error("Cannot set user authentication: {}", e.getMessage());
               response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
@@ -58,6 +94,15 @@ public class JwtFilter extends OncePerRequestFilter {
           
         filterChain.doFilter(request, response);
       }
+
+
+        /**
+     * Extrait le token JWT de l'en-tête "Authorization" de la requête HTTP.
+     *
+     * @param request Requête HTTP contenant l'en-tête Authorization
+     * @return Le token JWT sans le préfixe "Bearer ", ou null si non trouvé
+     */
+    //l'entete c'est le standrd pour trasmettre le tokenjwt dans  http
     
       private String parseJwt(HttpServletRequest request) {
         String headerAuth = request.getHeader("Authorization");
@@ -69,18 +114,29 @@ public class JwtFilter extends OncePerRequestFilter {
         return null;
       }
 
+
+      /**
+     * Détermine si le filtre ne doit pas être appliqué à certaines routes spécifiques.
+     * 
+     * Utilisé pour exclure les routes publiques (login, register, fichiers statiques, etc.)
+     * du processus de filtrage JWT.
+     *
+     * @param request La requête HTTP entrante
+     * @return true si le filtre ne doit pas être appliqué, false sinon
+     */
+
       @Override
       protected boolean shouldNotFilter(HttpServletRequest request) {
           String path = request.getServletPath();
-          return path.startsWith("/auth/") 
-                 || path.startsWith("/static/") 
+          return path.startsWith("/static/") 
                  || path.equals("/") 
                  || path.equals("/login") 
+                 || path.equals("/profile") 
                  || path.equals("/register") 
-                 || path.equals("/profile")
-                 || path.equals("/index.html")
-                 || path.startsWith("/images/")
                  || path.equals("/images")
+                 || path.equals("/gallery")
+                 || path.equals("/index.html")
+                 || path.startsWith("/images/") 
                  || path.startsWith("/assets/");
                 // || path.equals("/api/test");
       }
