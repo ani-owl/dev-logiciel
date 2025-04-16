@@ -16,7 +16,7 @@ public class MvcConfig implements WebMvcConfigurer {
      */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
-        registry.addResourceHandler("/upload/profile-photos/**")
-        .addResourceLocations("file:upload/profile-photos/");  // Chemin relatif
+        registry.addResourceHandler("/upload/photo_profile/**")
+        .addResourceLocations("file:upload/photo_profile/");  
     }
 }

@@ -306,6 +306,47 @@ public ResponseEntity<?> getAllUsersForAdmin() {
 
     return ResponseEntity.ok(userList);
 }
+   
+@PreAuthorize("hasRole('ADMIN')")
+@DeleteMapping("/admin/users/{id}")
+public ResponseEntity<?> deleteUserById(@PathVariable Long id) {
+    if (!userRepository.existsById(id)) {
+        return ResponseEntity.status(404).body("Utilisateur non trouvé.");
+    }
+
+    userRepository.deleteById(id);
+    return ResponseEntity.ok("Utilisateur supprimé avec succès.");
+}
+
+
+@PreAuthorize("hasRole('ADMIN')")
+@PutMapping("/admin/users/{id}/roles")
+public ResponseEntity<?> updateUserRoles(
+        @PathVariable Long id,
+        @RequestBody Set<String> newRoles) {
+
+    User user = userRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé."));
+
+    Set<Role> roles = new HashSet<>();
+    for (String role : newRoles) {
+        Role r = switch (role) {
+            case "admin" -> roleRepository.findByName(TypeRole.ROLE_ADMIN)
+                    .orElseThrow(() -> new RuntimeException("Rôle introuvable."));
+            case "mod" -> roleRepository.findByName(TypeRole.ROLE_MODERATOR)
+                    .orElseThrow(() -> new RuntimeException("Rôle introuvable."));
+            default -> roleRepository.findByName(TypeRole.ROLE_USER)
+                    .orElseThrow(() -> new RuntimeException("Rôle introuvable."));
+        };
+        roles.add(r);
+    }
+
+    user.setRoles(roles);
+    userRepository.save(user);
+
+    return ResponseEntity.ok("Rôles mis à jour avec succès.");
+}
+
 
 
 

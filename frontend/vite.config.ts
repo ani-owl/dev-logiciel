@@ -6,17 +6,38 @@ import path from 'path';
 export default defineConfig({
   server: {
     proxy: {
-      '^/images': {
-        target: 'http://localhost:8084', // Backend Spring Boot
-      },
-
-      '/api': {
+      '^/login': {
         target: 'http://localhost:8084',
         changeOrigin: true,
-        rewrite: (path) => path.replace(/^\/api/, '')
+      },
+      '^/register': {
+        target: 'http://localhost:8084',
+        changeOrigin: true,
+      },
+      '^/profile': {
+        target: 'http://localhost:8084',
+        changeOrigin: true,
+      },
+      '^/logout': {
+        target: 'http://localhost:8084',
+        changeOrigin: true,
+      },
+      '^/admin': {
+        target: 'http://localhost:8084',
+        changeOrigin: true,
+      },
+      '^/upload/photo_profile': {
+        target: 'http://localhost:8084',
+        rewrite: (path) => path.replace(/^\/upload\/photo_profile/, ''),
+        changeOrigin: true,
+      },
+      '^/images': {
+        target: 'http://localhost:8084',
+        changeOrigin: true,
       },
     },
   },
+  
   build: {
     outDir: 'target/dist',
     assetsDir: 'static',

@@ -19,7 +19,6 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.Arrays;
 
-import pdl.backend.security.AuthEntryPointJwt;
 import pdl.backend.security.JwtFilter;
 import pdl.backend.services.AuthService;
 
@@ -30,8 +29,6 @@ public class WebSecurityConfig  {
     @Autowired
     AuthService authservice;
 
-    @Autowired
-    private AuthEntryPointJwt unauthorizedHandler;
 
 
     @Bean

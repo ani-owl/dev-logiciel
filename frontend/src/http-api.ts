@@ -3,7 +3,7 @@ import type { ImageType } from './image';
 import { useAuthStore } from './authStore';  
 
 const instance = axios.create({
-  baseURL: "http://localhost:8084", 
+  baseURL: "/", 
   timeout: 30000,
 });
 
@@ -38,7 +38,7 @@ const responseBody = (response: AxiosResponse) => response.data;
 const requests = {
   get: (url: string, config: any = {}) => {
     config.headers = config.headers || {};
-    config.headers['Content-Type'] = 'application/json'; // ✅ Forcer même pour GET
+    config.headers['Content-Type'] = 'application/json'; 
     return instance.get(url, config).then(responseBody);
   },
     post: (url: string, body: {}, config: any = {}) => instance.post(url, body, config).then(responseBody),
@@ -55,13 +55,13 @@ export const api = {
 
   // Auth endpoints
   login: (credentials: { username: string, password: string }) => 
-    requests.post('/login', credentials, {
+    requests.post('login', credentials, {
       headers: {
         "Content-Type": "application/json" 
       }
     }),
     
-    register: (formData: FormData) => requests.post('/register', formData, { headers: { "Content-Type": "multipart/form-data" } }),
+    register: (formData: FormData) => requests.post('register', formData, { headers: { "Content-Type": "multipart/form-data" } }),
 
   // Profile endpoints
   getUserProfile: (): Promise<{ 
@@ -80,7 +80,7 @@ export const api = {
     return Promise.reject("No token");
   }
 
-  return axios.get("http://localhost:8084/profile", {
+  return axios.get('profile', {
     headers: {
       "Authorization": `Bearer ${token}`,
       "Content-Type": "application/json"
@@ -94,7 +94,7 @@ updateUserProfile: (formData: FormData) => {
   const token = authStore.accessToken;
 
   if (token) {
-    return requests.put('/profile/update', formData, {
+    return requests.put('profile/update', formData, {
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
@@ -114,7 +114,7 @@ updateUserProfile: (formData: FormData) => {
     const token = authStore.accessToken;
 
     if (token) {
-      return requests.get('/admin/users', {
+      return requests.get('admin/users', {
         headers: {
           Authorization: `Bearer ${token}`,  
         },

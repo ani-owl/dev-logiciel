@@ -83,43 +83,4 @@ public class JwtUtils {
 
     return false;
   }
-
-  public String generateRefreshToken(Authentication authentication) {
-      UserDetailsImpl userPrincipal = (UserDetailsImpl) authentication.getPrincipal();
-  
-      Date now = new Date();
-      Date expiryDate = new Date(now.getTime() + (7 * 24 * 60 * 60 * 1000));  // Refresh token expire dans 7 jours
-  
-      String refreshToken = Jwts.builder()
-          .setSubject(userPrincipal.getUsername())
-          .setIssuedAt(now)
-          .setExpiration(expiryDate)
-          .signWith(key(), SignatureAlgorithm.HS256)
-          .compact();
-  
-      return refreshToken;
-  }
-  public String getUserNameFromRefreshToken(String token) {
-      return Jwts.parserBuilder().setSigningKey(key()).build()
-                 .parseClaimsJws(token).getBody().getSubject();
-  }
-
-
-  public boolean validateRefreshToken(String authToken) {
-      try {
-          Jwts.parserBuilder().setSigningKey(key()).build().parse(authToken);
-          logger.debug("Refresh Token validé avec succès."); // log interne au cas où
-          return true;
-      } catch (MalformedJwtException e) {
-          logger.error("❌ Refresh Token invalide (mal formé): {}", e.getMessage());
-      } catch (ExpiredJwtException e) {
-          logger.error("⌛ Refresh Token expiré: {}", e.getMessage());
-      } catch (UnsupportedJwtException e) {
-          logger.error("🚫 Refresh Token non supporté: {}", e.getMessage());
-      } catch (IllegalArgumentException e) {
-          logger.error("❗ Refresh Token vide ou mal construit: {}", e.getMessage());
-      }
-
-      return false;
-  }
 }

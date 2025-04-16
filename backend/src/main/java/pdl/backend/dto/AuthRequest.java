@@ -13,6 +13,7 @@ public class AuthRequest {
     private String profilePicturePath; 
     private LocalDateTime dateInscription; 
 
+
     // Getters et setters
     public String getUsername() {
         return username;

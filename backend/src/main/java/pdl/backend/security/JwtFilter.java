@@ -142,7 +142,6 @@ public class JwtFilter extends OncePerRequestFilter {
           return path.startsWith("/static/") 
                  || path.equals("/") 
                  || path.equals("/login") 
-                 || path.equals("/profile") 
                  || path.equals("/register") 
                  || path.equals("/images")
                  || path.equals("/gallery")
