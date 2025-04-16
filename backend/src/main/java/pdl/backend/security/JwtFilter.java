@@ -20,7 +20,6 @@ import org.springframework.util.StringUtils;
 import pdl.backend.security.JwtUtils;
 import pdl.backend.services.AuthService;
 
-
 /**
  * Filtre de sécurité personnalisé qui intercepte chaque requête HTTP pour valider le token JWT.
  * 
@@ -37,18 +36,16 @@ import pdl.backend.services.AuthService;
  * @see AuthService
  */
 
-
 @Component
 public class JwtFilter extends OncePerRequestFilter {
 
     @Autowired
-      private JwtUtils jwtUtils;
+    private JwtUtils jwtUtils;
     
-      @Autowired
-      private AuthService authservice;
+    @Autowired
+    private AuthService authservice;
     
-      private static final Logger logger = LoggerFactory.getLogger(JwtFilter.class);
-
+    private static final Logger logger = LoggerFactory.getLogger(JwtFilter.class);
 
         /**
      * Méthode principale du filtre.
@@ -64,53 +61,67 @@ public class JwtFilter extends OncePerRequestFilter {
      * @throws ServletException En cas d'erreur liée au servlet
      * @throws IOException En cas d'erreur d'entrée/sortie
      */
-    
-      @Override
-      protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
-          throws ServletException, IOException {
-            logger.debug("Intercepting request to: " + request.getRequestURI());
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+        throws ServletException, IOException {
 
-            try {
-              String jwt = parseJwt(request);
-              logger.debug("JWT extracted: {}", jwt); 
-              if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
-                logger.debug("JWT is valid");
+        String jwt = parseJwt(request);
+        if (jwt != null) {
+            logger.debug("JWT token extracted: {}", jwt);
+        } else {
+            logger.debug("No JWT token found in request");
+        }
+
+        try {
+            if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
                 String username = jwtUtils.getUserNameFromJwtToken(jwt);
-                logger.debug("Username extracted from JWT: {}", username);
+                logger.info("Valid JWT token found for user: {}", username);
+             
                 UserDetails userDetails = authservice.loadUserByUsername(username);
-                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                UsernamePasswordAuthenticationToken authentication = 
+                    new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+
                 SecurityContextHolder.getContext().setAuthentication(authentication);
+                logger.debug("Authentication set in security context for user: {}", username);
             } else {
-                logger.warn("JWT Token is invalid or expired");
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
-                return;
+                if (jwt == null) {
+                    logger.warn("No JWT token provided, rejecting request");
+                } else {
+                    logger.warn("JWT token is either invalid or expired, rejecting request");
+                }
             }
-          } catch (Exception e) {
-              logger.error("Cannot set user authentication: {}", e.getMessage());
-              response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
-              return;  // retour immédiat en cas d'erreur
-          }
-          
-        filterChain.doFilter(request, response);
-      }
+        } catch (Exception e) {
+            if (e instanceof io.jsonwebtoken.ExpiredJwtException) {
+                logger.warn("JWT token has expired, rejecting request");
+            } else {
+                logger.error("Authentication error: {}", e.getMessage());
+            }
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized");
+            return; // Bloque la requête ici
+        }
 
+        filterChain.doFilter(request, response); // Continue seulement si tout est OK
+    }
 
-        /**
+    /**
      * Extrait le token JWT de l'en-tête "Authorization" de la requête HTTP.
      *
      * @param request Requête HTTP contenant l'en-tête Authorization
      * @return Le token JWT sans le préfixe "Bearer ", ou null si non trouvé
      */
-    //l'entete c'est le standrd pour trasmettre le tokenjwt dans  http
-    
-      private String parseJwt(HttpServletRequest request) {
+    private String parseJwt(HttpServletRequest request) {
         String headerAuth = request.getHeader("Authorization");
-    
+        System.out.println("🔐 Authorization Header reçu : " + headerAuth);
+
+        logger.debug("🔎 Received Authorization header: {}", headerAuth);
+
         if (StringUtils.hasText(headerAuth) && headerAuth.startsWith("Bearer ")) {
-          return headerAuth.substring(7, headerAuth.length());
+            logger.debug("Authorization header found, extracting JWT token.");
+            return headerAuth.substring(7, headerAuth.length());
         }
     
+        logger.debug("Authorization header not found or does not start with 'Bearer '");
         return null;
       }
 

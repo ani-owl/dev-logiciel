@@ -4,7 +4,7 @@
   "compilerOptions": {
     "target": "ES2015",  // Specifies the ECMAScript target version. ES2015 (ES6) is a good standard for most projects.
     "module": "ESNext",  // This specifies the module system to use. ESNext is a modern, flexible choice.
-    "lib": ["ES2015", "DOM", "DOM.Iterable"],  // Adds necessary libraries for ES2015 and the DOM environment. This ensures compatibility with web APIs and JavaScript features.
+    "lib": ["ES2015", "DOM", "DOM.Iterable" , "es2016"],  // Adds necessary libraries for ES2015 and the DOM environment. This ensures compatibility with web APIs and JavaScript features.
     "moduleResolution": "node",  // Ensures that module resolution follows Node.js rules (common in modern frontend development).
     // Keep other existing options if any (for example, if you have more configurations, they should stay here).
   }

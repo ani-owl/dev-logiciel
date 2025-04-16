@@ -13,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -193,8 +194,14 @@ public class AuthController {
 @GetMapping("/profile")
 public ResponseEntity<?> getUserProfile() {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
     if (authentication == null || !authentication.isAuthenticated()) {
         return ResponseEntity.status(401).body("Non authentifié");
+    }
+
+    // ✅ Vérifiez si le principal est de type UserDetailsImpl
+    if (!(authentication.getPrincipal() instanceof UserDetailsImpl)) {
+        return ResponseEntity.status(401).body("Authentification invalide");
     }
 
     UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
@@ -277,6 +284,27 @@ public ResponseEntity<?> updateUserProfile(@RequestBody AuthRequest updateReques
 public ResponseEntity<?> logoutUser() {
     SecurityContextHolder.clearContext(); // Supprime le contexte d'authentification
     return ResponseEntity.ok("Déconnexion réussie.");
+}
+
+
+@PreAuthorize("hasRole('ADMIN')")
+@GetMapping("/admin/users")
+public ResponseEntity<?> getAllUsersForAdmin() {
+    List<User> users = userRepository.findAll();
+
+    List<AuthRequest> userList = users.stream().map(user -> {
+        AuthRequest dto = new AuthRequest();
+        dto.setUsername(user.getUsername());
+        dto.setEmail(user.getEmail());
+        dto.setRole(
+            user.getRoles().stream()
+                .map(role -> role.getName().name())
+                .collect(Collectors.toSet())
+        );
+        return dto;
+    }).collect(Collectors.toList());
+
+    return ResponseEntity.ok(userList);
 }
 
 

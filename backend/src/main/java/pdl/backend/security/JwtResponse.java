@@ -1,9 +1,12 @@
 package pdl.backend.security;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 public class JwtResponse {
+
+     @JsonProperty("accessToken")
     private String token;
     private String type = "Bearer";
     private Long id;

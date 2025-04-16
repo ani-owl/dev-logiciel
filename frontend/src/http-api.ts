@@ -3,15 +3,45 @@ import type { ImageType } from './image';
 import { useAuthStore } from './authStore';  
 
 const instance = axios.create({
-  baseURL: "http://localhost:8084",  // L'URL de base
+  baseURL: "http://localhost:8084", 
   timeout: 30000,
 });
+
+
+instance.interceptors.request.use(
+  (config) => {
+    const authStore = useAuthStore();
+    const token = authStore.accessToken;
+
+    if (token) {
+      config.headers = config.headers || {};
+      config.headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    // 🪵 Log complet façon "curl"
+    console.log("📤 Requête envoyée :");
+    console.log("➡️ Méthode :", config.method?.toUpperCase());
+    console.log("➡️ URL :", (config.baseURL ?? '') + (config.url ?? ''));
+    console.log("➡️ Headers :", config.headers);
+    if (config.data) {
+      console.log("➡️ Body :", config.data);
+    }
+
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
 
 const responseBody = (response: AxiosResponse) => response.data;
 
 const requests = {
-  get: (url: string, config: any = {}) => instance.get(url, config).then(responseBody),
-  post: (url: string, body: {}, config: any = {}) => instance.post(url, body, config).then(responseBody),
+  get: (url: string, config: any = {}) => {
+    config.headers = config.headers || {};
+    config.headers['Content-Type'] = 'application/json'; // ✅ Forcer même pour GET
+    return instance.get(url, config).then(responseBody);
+  },
+    post: (url: string, body: {}, config: any = {}) => instance.post(url, body, config).then(responseBody),
   put: (url: string, body: {}, config: any = {}) => instance.put(url, body, config).then(responseBody),
   delete: (url: string) => instance.delete(url).then(responseBody)
 };
@@ -24,8 +54,14 @@ export const api = {
   getSimilarImageList: (id: number, n: number, descriptor: string): Promise<ImageType[]> => requests.get(`images/${id}/similar`, { params: { number: n, descriptor } }),
 
   // Auth endpoints
-  login: (credentials: { username: string, password: string }) => requests.post('/login', credentials),
-  register: (formData: FormData) => requests.post('/register', formData, { headers: { "Content-Type": "multipart/form-data" } }),
+  login: (credentials: { username: string, password: string }) => 
+    requests.post('/login', credentials, {
+      headers: {
+        "Content-Type": "application/json" 
+      }
+    }),
+    
+    register: (formData: FormData) => requests.post('/register', formData, { headers: { "Content-Type": "multipart/form-data" } }),
 
   // Profile endpoints
   getUserProfile: (): Promise<{ 
@@ -35,22 +71,22 @@ export const api = {
   dateInscription: string;
   role: string[];
 }> => {
-  const authStore = useAuthStore();  // Utiliser le store Pinia
-  const token = authStore.accessToken;  // Récupérer le token directement depuis le store
+  const authStore = useAuthStore();  
+  const token = authStore.accessToken;  
 
-  console.log("Token from store:", token);  // Vérifier si le token est récupéré correctement
-
-  if (token) {
-    // Ajouter le token dans l'en-tête Authorization
-    return requests.get('/profile', {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-        Authorization: `Bearer ${token}`  // Assurer l'envoi du token dans l'en-tête
-      }
-    });
-  } else {
-    return Promise.reject("No token found in store");
+  console.log("Token depuis le store:", token);  
+  if (!token) {
+    console.error("❌ Aucun token trouvé dans le store");
+    return Promise.reject("No token");
   }
+
+  return axios.get("http://localhost:8084/profile", {
+    headers: {
+      "Authorization": `Bearer ${token}`,
+      "Content-Type": "application/json"
+    }
+  });
+  
 },
 
 updateUserProfile: (formData: FormData) => {
@@ -60,8 +96,8 @@ updateUserProfile: (formData: FormData) => {
   if (token) {
     return requests.put('/profile/update', formData, {
       headers: {
-        'Content-Type': 'multipart/form-data',
-        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
       },
     });
   } else {
@@ -71,4 +107,20 @@ updateUserProfile: (formData: FormData) => {
 
 
   logout: () => requests.post('logout', {}),
+
+
+  getAllUsersForAdmin: () => {
+    const authStore = useAuthStore();
+    const token = authStore.accessToken;
+
+    if (token) {
+      return requests.get('/admin/users', {
+        headers: {
+          Authorization: `Bearer ${token}`,  
+        },
+      });
+    } else {
+      return Promise.reject("No token found");
+    }
+  },
 };

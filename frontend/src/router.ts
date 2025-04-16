@@ -27,12 +27,19 @@ const routes: Array<RouteRecordRaw> = [
     path: "/profile",
     name: "profile",
     component: () => import("./components/Profile.vue"),
-    props:true // Use the main layout
+    props:true 
+    
   },
   {
     path: '/update-profile',
     name: 'UpdateProfile',
     component: () => import('./components/UpdateProfile.vue')
+  },
+
+  {
+    path: '/dashboard/users',
+    name: 'UsersList',
+    component:() => import('./components/Admin/UsersList.vue'),
   },
 ];
 const router = createRouter({
@@ -43,7 +50,7 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   const authStore = useAuthStore();
-  authStore.initializeFromStorage(); // important si F5
+  authStore.initializeFromStorage(); 
 
   if (to.path === '/profile' && !authStore.isAuthenticated) {
     next('/login');

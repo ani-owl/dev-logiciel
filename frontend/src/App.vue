@@ -18,7 +18,7 @@ authStore.initializeFromStorage();
 const route = useRoute();
 
 const isAuthPage = computed(() =>
-  route.path === '/login' || route.path === '/register' || route.path === '/profile' || route.path === '/update-profile'
+  route.path === '/login' || route.path === '/register' || route.path === '/profile' || route.path === '/update-profile' || route.path ==='/dashboard/users'
 );
 
 const imageList = ref<ImageType[]>([]);
@@ -58,6 +58,8 @@ function goTo(route: string) {
         <template v-if="authStore.isAuthenticated">
           <button class="login-button" @click="goTo('/profile')">Profile</button>
           <button class="login-button" @click="handleLogout">Logout</button>
+          
+          <button v-if="authStore.user.roles.includes('ROLE_ADMIN')" @click="goTo('/dashboard/users')">Admin Dashboard</button>
         </template>
         <template v-else>
           <button class="login-button" @click="toggleDropdown">Login</button>

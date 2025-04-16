@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../authStore';
+import { api } from '../http-api';  // Importer l'API pour les requêtes
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -30,19 +31,35 @@ const logout = () => {
   }
 };
 
+// Cette fonction va récupérer les infos utilisateur depuis l'API si elles ne sont pas déjà dans le store
+const fetchUserProfile = async () => {
+  try {
+    if (!userProfile.value || !userProfile.value.username) {
+      const profileData = await api.getUserProfile();
+      authStore.setUser(profileData); // Met à jour le store avec les données
+    }
+  } catch (error) {
+    console.error("Erreur lors de la récupération du profil :", error);
+    router.push('/login'); // Redirige vers /login si l'API échoue
+  }
+};
+
+// On appelle la fonction au montage du composant
+onMounted(() => {
+  fetchUserProfile();
+});
 
 const getImageUrl = (imagePath: string) => {
   const url = `http://localhost:8084/upload/photo_profile/${imagePath}`;
-  console.log("URL générée pour l'image :", url); // Log pour vérifier l'URL générée
+  console.log("URL générée pour l'image :", url);
   return url;
 };
 
 const onImageError = (event: Event) => {
   console.error("Erreur lors du chargement de l'image :", event);
 };
-
-
 </script>
+
 
 <template>
   <div v-if="userProfile" class="profile-container">

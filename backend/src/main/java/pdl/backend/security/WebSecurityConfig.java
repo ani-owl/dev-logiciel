@@ -24,7 +24,7 @@ import pdl.backend.security.JwtFilter;
 import pdl.backend.services.AuthService;
 
 @Configuration
-@EnableMethodSecurity
+//@EnableMethodSecurity(prePostEnabled = true)
 public class WebSecurityConfig  {
 
     @Autowired
@@ -61,54 +61,44 @@ public class WebSecurityConfig  {
 
     
     @Bean
-  public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-    http.csrf(csrf -> csrf.disable())
-        .exceptionHandling(exception -> exception.authenticationEntryPoint(unauthorizedHandler))
-        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(auth -> 
-        auth.requestMatchers(
-          "/", 
-          "/index.html",
-          "/login",
-          "/register",
-          "/gallery",
-          "/upload",
-          "/similarity",
-          "/images",
-          "/images/**",
-          "/image/**",     
-          "/static/**", 
-          "/assets/**"
-         // "/profile"
-      ).permitAll()
-      .requestMatchers("/profile").authenticated() 
-      .anyRequest().authenticated()
-    );
-    http.cors(cors -> cors.configurationSource(corsConfigurationSource()));
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        http
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(auth -> auth
+            .requestMatchers("/login", "/register", "/logout").permitAll()
+            .requestMatchers("/profile", "/profile/update").authenticated()
+            .requestMatchers("/admin/**").hasRole("ADMIN")
+            .anyRequest().permitAll())
+            .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Re-enable CORS configuration
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
     
-    http.authenticationProvider(authenticationProvider());
-
-    http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
-    
-    return http.build();
-  }
-
-  
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration configuration = new CorsConfiguration();
-       configuration.setAllowedOrigins(Arrays.asList(
-               "http://localhost:5173"   
-           ));
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type" ,  "Cache-Control"));
-        configuration.setExposedHeaders(Arrays.asList("Authorization"));
-        configuration.setAllowCredentials(true); // Si vous utilisez des cookies
-        configuration.setMaxAge(3600L); // Durée de vie du cache CORS (en secondes)
-        configuration.setAllowedOriginPatterns(Arrays.asList("*")); // Autoriser toutes les origines
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**" , configuration);
-        return source;
+        return http.build();
     }
+
+
+    @Bean
+CorsConfigurationSource corsConfigurationSource() {
+    CorsConfiguration configuration = new CorsConfiguration();
+    // Autorisez l'origine de votre frontend (ex: React sur port 8080)
+    configuration.setAllowedOrigins(Arrays.asList("http://localhost:8084", "http://localhost:5173" ));  
+
+    // Autorisez les headers nécessaires
+    configuration.setAllowedHeaders(Arrays.asList("Authorization", "Cache-Control", "Content-Type"));
+    
+    // Autorisez les méthodes HTTP
+    configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+    
+    // Autorisez les credentials (si vous utilisez des cookies)
+    configuration.setAllowCredentials(true); 
+
+    UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+    source.registerCorsConfiguration("/**", configuration);
+    return source;
+
+}
+    
+  
+    
    
 }
