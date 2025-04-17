@@ -64,7 +64,7 @@ public class WebSecurityConfig  {
             .authorizeHttpRequests(auth -> auth
             .requestMatchers("/login", "/register", "/logout").permitAll()
             .requestMatchers("/profile", "/profile/update").authenticated()
-            .requestMatchers("/admin/**").hasRole("ROLE_ADMIN")
+            .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
             .anyRequest().permitAll())
             .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Re-enable CORS configuration
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
