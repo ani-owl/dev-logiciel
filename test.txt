@@ -5,9 +5,11 @@ curl -X POST http://localhost:8081/auth/register   -F "username=abedhouchee"   -
 
 curl -X POST http://localhost:8084/register -F "username=karima0" -F "email=karima0@gmail.com" -F "password=karima123" -F "roles=[\"user\"]"
 
+curl -X POST http://localhost:8084/register -F "username=karima0" -F "email=karima0@gmail.com" -F "password=karima123" -F "roles=[\"user\"]"
+
 curl -X POST http://localhost:8084/login -H "Content-Type: application/json" -d '{ "username": "karima0", "password": "karima123"}'
 
-curl -X POST http://localhost:8084/logout -H "Authorization: Bearer f1fqj2TxQeNKHQTt2-XXaPIJuKQrVP3A8QQCpCN2qXQ"
+curl -X POST http://localhost:8084/logout -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pblRlc3RVc2VyIiwiaWF0IjoxNzQ0ODQ1NTM1LCJleHAiOjE3NDQ5MzE5MzV9.ZHakbKdAYZt0WjOs3H_5YzBpt7sJZqhPiYLO9mc_2Kw"
 
 
 curl -X GET "http://localhost:8084/profile"  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJrYXJpbWEwIiwiaWF0IjoxNzQ0ODMxMTUwLCJleHAiOjE3NDQ5MTc1NTB9.ij55Mpu3KOeJH6owTws1j135TRskVx-iSNBGjj2iuDU" \ -H "Content-Type: application/json"

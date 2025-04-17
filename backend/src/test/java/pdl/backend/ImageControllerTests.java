@@ -38,7 +38,7 @@ public class ImageControllerTests {
 		ReflectionTestUtils.setField(Image.class, "count", Long.valueOf(0));
 	}
 
- /*
+ 
 	@Test
 @Order(1)
 public void getImageListShouldReturnSuccess() throws Exception {
@@ -67,11 +67,6 @@ public void getImageListShouldReturnSuccess() throws Exception {
 	}
 
 
-	@Test
-	@Order(4)
-	public void deleteImagesShouldReturnMethodNotAllowed() throws Exception {
-	this.mockMvc.perform(delete("/images")).andDo(print()).andExpect(status().isMethodNotAllowed());
-	}
 
 	@Test
 	@Order(5)
@@ -115,6 +110,6 @@ public void getImageListShouldReturnSuccess() throws Exception {
 				.andExpect(status().isUnsupportedMediaType());
 	}
 
-	*/
+
 
 }

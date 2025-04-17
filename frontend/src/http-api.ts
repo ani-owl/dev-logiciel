@@ -83,7 +83,6 @@ export const api = {
   return axios.get('profile', {
     headers: {
       "Authorization": `Bearer ${token}`,
-      "Content-Type": "application/json"
     }
   });
   

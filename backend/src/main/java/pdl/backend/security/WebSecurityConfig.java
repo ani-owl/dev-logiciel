@@ -6,7 +6,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -64,7 +63,7 @@ public class WebSecurityConfig  {
             .authorizeHttpRequests(auth -> auth
             .requestMatchers("/login", "/register", "/logout").permitAll()
             .requestMatchers("/profile", "/profile/update").authenticated()
-            .requestMatchers("/admin/**").hasRole("ADMIN")
+            .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
             .anyRequest().permitAll())
             .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Re-enable CORS configuration
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

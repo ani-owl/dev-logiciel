@@ -14,9 +14,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -173,7 +175,11 @@ public class AuthController {
         user.setRoles(roles);
         userRepository.save(user);
 
-        return ResponseEntity.ok("User registered successfully!");
+        return ResponseEntity.ok("User registered successfully!\n " +
+                "Username: " + username + "\n" +
+                "Email: " + email + "\n" +
+                "Roles: " + strRoles + "\n" +
+                "Profile Picture Path: " + user.getProfilePicturePath() + "\n");
     } catch (IOException e) {
         return ResponseEntity.status(500).body("Error saving profile picture: " + e.getMessage());
     } catch (Exception e) {
@@ -195,33 +201,31 @@ public class AuthController {
 public ResponseEntity<?> getUserProfile() {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-    if (authentication == null || !authentication.isAuthenticated()) {
-        return ResponseEntity.status(401).body("Non authentifié");
+    if (authentication == null || 
+        !authentication.isAuthenticated() || 
+        authentication instanceof AnonymousAuthenticationToken) {
+        return ResponseEntity.status(401).body("Non authentifié\n");
     }
 
-    // ✅ Vérifiez si le principal est de type UserDetailsImpl
-    if (!(authentication.getPrincipal() instanceof UserDetailsImpl)) {
-        return ResponseEntity.status(401).body("Authentification invalide");
+    Object principal = authentication.getPrincipal();
+    if (!(principal instanceof UserDetailsImpl userDetails)) {
+        return ResponseEntity.status(401).body("Authentification invalide\n");
     }
-
-    UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-
-    String profilePictureUrl = "upload/photo_profile/" + userDetails.getProfilePicturePath();
-
 
     AuthRequest userProfile = new AuthRequest();
     userProfile.setUsername(userDetails.getUsername());
     userProfile.setEmail(userDetails.getEmail());
-    userProfile.setProfilePicturePath(userDetails.getProfilePicturePath()); // Chemin de la photo de profil
+    userProfile.setProfilePicturePath(userDetails.getProfilePicturePath());
     userProfile.setDateInscription(userDetails.getDateInscription());
     userProfile.setRole(
         userDetails.getAuthorities().stream()
-            .map(auth -> auth.getAuthority())
+            .map(GrantedAuthority::getAuthority)
             .collect(Collectors.toSet())
     );
 
     return ResponseEntity.ok(userProfile);
 }
+
 
 
  /**
@@ -238,18 +242,18 @@ public ResponseEntity<?> getUserProfile() {
 public ResponseEntity<?> updateUserProfile(@RequestBody AuthRequest updateRequest) {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     if (authentication == null || !authentication.isAuthenticated()) {
-        return ResponseEntity.status(401).body("Non authentifié");
+        return ResponseEntity.status(401).body("Non authentifié\n");
     }
 
     UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
     User user = userRepository.findById(userDetails.getId())
-        .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé."));
+        .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé.\n"));
 
     // Mettre à jour les champs si présents dans la requête
     if (updateRequest.getUsername() != null && !updateRequest.getUsername().isBlank()) {
         if (!updateRequest.getUsername().equals(user.getUsername()) &&
             userRepository.existsByUsername(updateRequest.getUsername())) {
-            return ResponseEntity.badRequest().body("Erreur : le nom d'utilisateur est déjà pris.");
+            return ResponseEntity.badRequest().body("Erreur : le nom d'utilisateur est déjà pris.\n");
         }
         user.setUsername(updateRequest.getUsername());
     }
@@ -257,7 +261,7 @@ public ResponseEntity<?> updateUserProfile(@RequestBody AuthRequest updateReques
     if (updateRequest.getEmail() != null && !updateRequest.getEmail().isBlank()) {
         if (!updateRequest.getEmail().equals(user.getEmail()) &&
             userRepository.existsByEmail(updateRequest.getEmail())) {
-            return ResponseEntity.badRequest().body("Erreur : l'email est déjà utilisé.");
+            return ResponseEntity.badRequest().body("Erreur : l'email est déjà utilisé.\n");
         }
         user.setEmail(updateRequest.getEmail());
     }
@@ -267,7 +271,7 @@ public ResponseEntity<?> updateUserProfile(@RequestBody AuthRequest updateReques
     }
 
     userRepository.save(user);
-    return ResponseEntity.ok("Profil mis à jour avec succès.");
+    return ResponseEntity.ok("Profil mis à jour avec succès.\n");
 }
 
 
@@ -280,14 +284,16 @@ public ResponseEntity<?> updateUserProfile(@RequestBody AuthRequest updateReques
      * @return Un message indiquant que la déconnexion a été effectuée avec succès
      */
 
-@PostMapping("/logout")
-public ResponseEntity<?> logoutUser() {
-    SecurityContextHolder.clearContext(); // Supprime le contexte d'authentification
-    return ResponseEntity.ok("Déconnexion réussie.");
-}
+     @PostMapping("/logout")
+     public ResponseEntity<?> logoutUser() {
+         System.out.println("Tentative de déconnexion...");
+         SecurityContextHolder.clearContext(); 
+         return ResponseEntity.ok("Déconnexion réussie.");
+     }
+     
 
 
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAuthority('ROLE_ADMIN')")
 @GetMapping("/admin/users")
 public ResponseEntity<?> getAllUsersForAdmin() {
     List<User> users = userRepository.findAll();
@@ -307,36 +313,36 @@ public ResponseEntity<?> getAllUsersForAdmin() {
     return ResponseEntity.ok(userList);
 }
    
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAuthority('ROLE_ADMIN')")
 @DeleteMapping("/admin/users/{id}")
 public ResponseEntity<?> deleteUserById(@PathVariable Long id) {
     if (!userRepository.existsById(id)) {
-        return ResponseEntity.status(404).body("Utilisateur non trouvé.");
+        return ResponseEntity.status(404).body("Utilisateur non trouvé.\n");
     }
 
     userRepository.deleteById(id);
-    return ResponseEntity.ok("Utilisateur supprimé avec succès.");
+    return ResponseEntity.ok("Utilisateur supprimé avec succès.\n");
 }
 
 
-@PreAuthorize("hasRole('ADMIN')")
+@PreAuthorize("hasAuthority('ROLE_ADMIN')")
 @PutMapping("/admin/users/{id}/roles")
 public ResponseEntity<?> updateUserRoles(
         @PathVariable Long id,
         @RequestBody Set<String> newRoles) {
 
     User user = userRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé."));
+            .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé.\n"));
 
     Set<Role> roles = new HashSet<>();
     for (String role : newRoles) {
         Role r = switch (role) {
             case "admin" -> roleRepository.findByName(TypeRole.ROLE_ADMIN)
-                    .orElseThrow(() -> new RuntimeException("Rôle introuvable."));
+                    .orElseThrow(() -> new RuntimeException("Rôle introuvable.\n"));
             case "mod" -> roleRepository.findByName(TypeRole.ROLE_MODERATOR)
-                    .orElseThrow(() -> new RuntimeException("Rôle introuvable."));
+                    .orElseThrow(() -> new RuntimeException("Rôle introuvable.\n"));
             default -> roleRepository.findByName(TypeRole.ROLE_USER)
-                    .orElseThrow(() -> new RuntimeException("Rôle introuvable."));
+                    .orElseThrow(() -> new RuntimeException("Rôle introuvable.\n"));
         };
         roles.add(r);
     }
@@ -344,7 +350,7 @@ public ResponseEntity<?> updateUserRoles(
     user.setRoles(roles);
     userRepository.save(user);
 
-    return ResponseEntity.ok("Rôles mis à jour avec succès.");
+    return ResponseEntity.ok("Rôles mis à jour avec succès.\n");
 }
 
 
