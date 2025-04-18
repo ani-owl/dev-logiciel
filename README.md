@@ -18,12 +18,55 @@ Le projet est structuré en deux parties principales :
 3. **Gestion des images** : Le serveur permet d'ajouter, supprimer et récupérer des images par leur identifiant unique.
 4. **API REST** : Le serveur expose une API pour communiquer avec le client, en envoyant des informations sur les images disponibles, en ajoutant de nouvelles images, ou en supprimant des images existantes.
 
+5. **Authentification** : 
+  Connexion des utilisateurs via **JWT (JSON Web Token)** pour une authentification sécurisée.
+  
+6.  **Enregistrement des utilisateurs** : 
+  Gestion des rôles des utilisateurs (utilisateur, modérateur, administrateur). Il est aussi possible pour l'utilisateur de télécharger une photo de profil lors de l'enregistrement.
+  
+7.  **Consultation du Profil Utilisateur** : 
+  Accès aux informations personnelles de l'utilisateur via son jeton JWT.
+  
+8.  **Mise à jour du Profil** : 
+  L'utilisateur peut modifier son nom, son email, ainsi que sa photo de profil.
+
+9. **Déconnexion sécurisée** : 
+  Suppression du jeton JWT du **SecurityContext** pour garantir la sécurité de la session.
+
+10. **Interface Administrateur** : 
+  Les administrateurs peuvent gérer les utilisateurs, supprimer des utilisateurs, mettre à jour les rôles, et ces fonctionnalités sont exclusivement accessibles aux administrateurs.
+
+
 ### Fonctionnalités Client
 
 1. **Affichage des images** : Le client permet de visualiser les images disponibles sur le serveur dans un carrousel et une galerie.
 2. **Recherche d'images similaires** : L'utilisateur peut sélectionner une image et voir une liste d'images similaires sur le serveur.
 3. **Ajout et suppression d'images** : L'utilisateur peut ajouter de nouvelles images au serveur ou supprimer celles existantes.
 4. **Téléchargement d'images** : Le client permet également à l'utilisateur de télécharger des images dans son système local.
+
+5. **Page de Connexion** : 
+  Permet à l'utilisateur de se connecter en utilisant son nom d'utilisateur et son mot de passe.  
+  URL accessible : `http://localhost:8084/login`
+
+6. **Page d'Inscription** : 
+  Permet à l'utilisateur de créer un compte avec un nom d'utilisateur, un email, un mot de passe, et une photo de profil.  
+  URL accessible : `http://localhost:8084/register`
+
+7. **Page de Profil Utilisateur** : 
+  Affiche les informations personnelles de l'utilisateur et permet de modifier son profil.
+
+8.  **Dashboard Administrateur** : 
+  Permet aux administrateurs de visualiser la liste des utilisateurs, leurs rôles, et de supprimer des utilisateurs(Cette fonctionnalité est en cours de développement.).  
+  
+
+
+### Tests
+
+Des tests unitaires et d’intégration ont été réalisés pour valider les fonctionnalités suivantes :
+- Enregistrement des utilisateurs.
+- Connexion des utilisateurs.
+- Gestion des profils utilisateurs.
+- Gestion des utilisateurs par les administrateurs (gestion des rôles, suppression d'utilisateurs).
 
 
 ## Base de Données
@@ -135,7 +178,7 @@ http://localhost:8084
 
 ### Explication :
 - **Clonez le dépôt** : Cloner le projet GitLab.
-- **Installation des dépendances client** : Installer les dépendances nécessaires pour le client, y compris la bibliothèque `vue3-carousel`.
+- **Installation des dépendances client** : Installer les dépendances nécessaires pour le client, y compris la bibliothèque `Pinia`.
 - **Installation des dépendances serveur** : Installer les dépendances nécessaires au serveur via Maven.
 - **Démarrage du serveur et du client** : Lancer les serveurs respectivement pour le backend (Spring Boot) et le frontend (Vue.js).
 

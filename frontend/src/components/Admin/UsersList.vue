@@ -1,69 +1,97 @@
 <template>
- <div>
-   <h1>Liste des utilisateurs</h1>
-   <table>
-     <thead>
-       <tr>
-         <th>ID</th>
-         <th>Nom</th>
-         <th>Email</th>
-         <th>Rôle</th>
-       </tr>
-     </thead>
-     <tbody>
-       <tr v-for="user in users" :key="user.username">
-         <td>{{ user.username }}</td>
-         <td>{{ user.email }}</td>
-         <td>{{ user.role.join(', ') }}</td>
-       </tr>
-     </tbody>
-   </table>
- </div>
+  <div>
+    <h1>Liste des utilisateurs</h1>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>Rôle</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="user in users" :key="user.id">
+          <td>{{ user.id }}</td>
+          <td>{{ user.username }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.role.join(', ') }}</td>
+          <td>
+            <button @click="deleteUser(user.id)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 </template>
 
 <script lang="ts">
 import { defineComponent, ref, onMounted } from 'vue';
-import { api } from '../../http-api'; 
+import { api } from '../../http-api';
 
 export default defineComponent({
- name: 'UsersList',
- setup() {
-   const users = ref<any[]>([]);
+  name: 'UsersList',
+  setup() {
+    const users = ref<any[]>([]);
 
-   // Fonction pour récupérer les utilisateurs
-   const fetchUsers = async () => {
-     try {
-       const response = await api.getAllUsersForAdmin();  // Appel à l'API pour récupérer les utilisateurs
-       users.value = response;
-     } catch (error) {
-       console.error("Erreur lors de la récupération des utilisateurs", error);
-     }
-   };
+    const fetchUsers = async () => {
+      try {
+        const response = await api.getAllUsersForAdmin();
+        users.value = response;
+      } catch (error) {
+        console.error("Erreur lors de la récupération des utilisateurs", error);
+      }
+    };
 
-   // Au montage du composant, on récupère les utilisateurs
-   onMounted(() => {
-     fetchUsers();
-   });
+    const deleteUser = async (id: number) => {
+      if (confirm("Voulez-vous vraiment supprimer cet utilisateur ?")) {
+        try {
+          await api.deleteUserById(id);
+          await fetchUsers();
+        } catch (error) {
+          console.error("Erreur lors de la suppression", error);
+        }
+      }
+    };
 
-   return {
-     users
-   };
- }
+    onMounted(() => {
+      fetchUsers();
+    });
+
+    return {
+      users,
+      deleteUser
+    };
+  }
 });
 </script>
 
 <style scoped>
 table {
- width: 100%;
- border-collapse: collapse;
+  width: 100%;
+  border-collapse: collapse;
 }
 
 th, td {
- padding: 10px;
- text-align: left;
+  padding: 10px;
+  text-align: left;
 }
 
 th {
- background-color: #f2f2f2;
+  background-color: #f2f2f2;
+}
+
+button {
+  background-color: #e74c3c;
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #c0392b;
 }
 </style>

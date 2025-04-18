@@ -133,4 +133,7 @@ updateUserProfile: (formData: FormData) => {
       return Promise.reject("No token found");
     }
   },
+
+  deleteUserById: (id: number): Promise<void> => 
+    requests.delete(`admin/users/${id}`), 
 };

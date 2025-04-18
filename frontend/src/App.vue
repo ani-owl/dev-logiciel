@@ -74,7 +74,7 @@ function goTo(route: string) {
           <button class="login-button" @click="goTo('/profile')">Profile</button>
           <button class="login-button" @click="handleLogout">Logout</button>
           
-          <button v-if="authStore.user.roles.includes('ROLE_ADMIN')" @click="goTo('/dashboard/users')">Admin Dashboard</button>
+          <button class="login-button" v-if="authStore.user.roles.includes('ROLE_ADMIN')" @click="goTo('/dashboard/users')">Admin Dashboard</button>
         </template>
         <template v-else>
           <button class="login-button" @click="toggleDropdown">Login</button>
