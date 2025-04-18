@@ -47,12 +47,23 @@ const requests = {
 };
 
 export const api = {
-  getImageList: (): Promise<ImageType[]> => requests.get('images', {}),
+  getImageList: (description?: string): Promise<ImageType[]> => {
+    const params: any = {};
+    if (description) {
+      params.description = description;
+    }
+    return requests.get('images', { params });
+  },
   getImage: (id: number): Promise<Blob> => requests.get(`images/${id}`, { responseType: "blob" }),
   createImage: (form: FormData): Promise<ImageType> => requests.post('images', form),
   deleteImage: (id: number): Promise<void> => requests.delete(`images/${id}`),
   getSimilarImageList: (id: number, n: number, descriptor: string): Promise<ImageType[]> => requests.get(`images/${id}/similar`, { params: { number: n, descriptor } }),
-
+  
+  // Nouvelles méthodes pour gérer les métadonnées
+  getImageMetadata: (id: number): Promise<any> => requests.get(`images/${id}/metadata`),
+  updateImageMetadata: (id: number, metadata: { description?: string, tags?: string, category?: string }): Promise<any> => 
+    requests.put(`images/${id}/metadata`, metadata),
+  
   // Auth endpoints
   login: (credentials: { username: string, password: string }) => 
     requests.post('login', credentials, {

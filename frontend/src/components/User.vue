@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import { api } from '../http-api';
 import type { ImageType } from '../image';
 import Image from './Image.vue';
+import ImageMetadata from './ImageMetadata.vue';
 
 // État
 const imageList = ref<ImageType[]>([]);
@@ -12,18 +13,24 @@ const props = defineProps<{ filteredImages: ImageType[] }>();
 // Nouveaux états pour le descripteur et le nombre d'images similaires
 const similarityDescriptor = ref('hue'); // Par défaut : hue
 const similarityCount = ref(5); // Par défaut : 5
-
-
+const showMetadata = ref(false); // Pour afficher/masquer les métadonnées
 
 // Sélection d'une image
 const selectImage = async (image: ImageType) => {
   selectedImage.value = image; // Update the selected image
+  showMetadata.value = false; // Réinitialiser l'état des métadonnées
   try {
     await loadSimilarImages(); // Load similar images
   } catch (e) {
     console.error("Failed to load similar images:", e);
   }
 };
+
+// Toggle pour afficher/masquer les métadonnées
+const toggleMetadata = () => {
+  showMetadata.value = !showMetadata.value;
+};
+
 // Charger les images similaires
 const loadSimilarImages = async () => {
   if (!selectedImage.value) return;
@@ -149,16 +156,24 @@ const deleteImage = async () => {
       
       <button @click="selectedImage = null" class="close-cross">X</button>
       <div class="modal-content">
-        <!-- Delete button -->
-        <button @click="deleteImage" class="delete-button">Delete</button>
+        <!-- Buttons for actions -->
+        <div class="action-buttons">
+          <!-- Delete button -->
+          <button @click="deleteImage" class="action-button delete-button">Delete</button>
 
-        <!-- Static download button -->
-        <button
-          class="download-button-static"
-          @click="downloadImage(selectedImage.id, selectedImage.name)"
-        >
-        ⭳ Download
-        </button>
+          <!-- Metadata button -->
+          <button @click="toggleMetadata" class="action-button metadata-button">
+            {{ showMetadata ? 'Masquer métadonnées' : 'Voir/Modifier métadonnées' }}
+          </button>
+
+          <!-- Static download button -->
+          <button
+            class="action-button download-button-static"
+            @click="downloadImage(selectedImage.id, selectedImage.name)"
+          >
+          ⭳ Download
+          </button>
+        </div>
 
         <!-- Navigation arrows -->
         <button class="arrow left-arrow" @click="navigateImage('prev')">❮</button>
@@ -166,6 +181,11 @@ const deleteImage = async () => {
         <br>
         <!--<h2>{{ selectedImage.name }}</h2>-->
         <Image :id="selectedImage.id" class="modal-image" />
+        
+        <!-- Affichage des métadonnées -->
+        <div v-if="showMetadata && selectedImage" class="metadata-container">
+          <ImageMetadata :imageId="selectedImage.id" />
+        </div>
 
         <!-- Dropdown menu for descriptor -->
         <div class="filter-menu">
@@ -257,7 +277,7 @@ h1 {
   color: #555;
 }*/
 
-/* MODALE : overlay de l’image sélectionnée */
+/* MODALE : overlay de l'image sélectionnée */
 .overlay {
   position: fixed;
   top: 0;
@@ -439,6 +459,40 @@ h1 {
   font-weight: bold;
   cursor: pointer;
   transition: background-color 0.3s ease;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 15px;
+}
+
+.action-button {
+  padding: 8px 15px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s;
+}
+
+.metadata-button {
+  background-color: #007bff;
+  color: white;
+}
+
+.metadata-button:hover {
+  background-color: #0056b3;
+}
+
+.metadata-container {
+  width: 100%;
+  margin: 20px 0;
+  border: 2px solid #007bff;
+  border-radius: 8px;
+  padding: 15px;
+  background-color: #f8f9fa;
 }
 
 </style>

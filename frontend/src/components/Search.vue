@@ -1,26 +1,41 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'; // Ensure `watch` is imported
+import { ref, computed, watch } from 'vue';
 import { api } from '../http-api';
 import type { ImageType } from '../image';
 
 const props = defineProps<{ imageList: ImageType[] }>();
-const emit = defineEmits(['filtered-images-updated']);
+const emit = defineEmits(['filtered-images-updated', 'search-by-description']);
 
 // Search state
 const searchQuery = ref('');
+const searchType = ref('name'); // 'name' ou 'description'
 
-// Computed filtered images
+// Computed filtered images pour la recherche locale
 const filteredImages = computed(() => {
+  if (!searchQuery.value) return props.imageList;
+  
   const query = searchQuery.value.toLowerCase();
-  return props.imageList.filter(image =>
-    image.name.toLowerCase().includes(query)
-  );
+  return props.imageList.filter(image => {
+    if (searchType.value === 'name') {
+      return image.name.toLowerCase().includes(query);
+    } else if (searchType.value === 'description') {
+      return image.description?.toLowerCase().includes(query) || false;
+    }
+    return false;
+  });
 });
 
-// Watch for changes in filteredImages and emit the updated list
+// Watch pour les recherches locales
 watch(filteredImages, (newFilteredImages) => {
   emit('filtered-images-updated', newFilteredImages);
 });
+
+// Fonction pour rechercher par API (utile pour les grandes collections)
+const searchByDescription = () => {
+  if (searchType.value === 'description' && searchQuery.value) {
+    emit('search-by-description', searchQuery.value);
+  }
+};
 </script>
 
 <template>
@@ -28,15 +43,17 @@ watch(filteredImages, (newFilteredImages) => {
     <div class="hero-content">
       <h1>Explore Beautiful Free Photos</h1>
       <div class="search-bar">
-        <select>
-          <option>Photos</option>
+        <select v-model="searchType">
+          <option value="name">Nom</option>
+          <option value="description">Description</option>
         </select>
         <input
           v-model="searchQuery"
           type="text"
-          placeholder="Search for photos"
+          :placeholder="searchType === 'name' ? 'Rechercher par nom' : 'Rechercher par description'"
+          @keyup.enter="searchByDescription"
         />
-        <button>🔍</button>
+        <button @click="searchByDescription">🔍</button>
       </div>
     </div>
   </section>

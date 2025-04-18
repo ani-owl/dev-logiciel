@@ -25,12 +25,27 @@ const imageList = ref<ImageType[]>([]);
 const filteredImages = ref<ImageType[]>([]);
 const router = useRouter();
 
-api.getImageList()
-  .then(data => imageList.value = data)
-  .catch(e => console.error('Error loading images:', e.message));
+// Fonction pour charger les images, avec un paramètre optionnel de description
+const loadImages = (description?: string) => {
+  api.getImageList(description)
+    .then(data => {
+      imageList.value = data;
+      filteredImages.value = data;
+    })
+    .catch(e => console.error('Error loading images:', e.message));
+};
 
+// Charger les images au démarrage
+loadImages();
+
+// Fonction appelée quand la barre de recherche filtre les images localement
 function updateFilteredImages(newFilteredImages: ImageType[]) {
   filteredImages.value = newFilteredImages;
+}
+
+// Fonction appelée pour rechercher des images par description via l'API
+function searchByDescription(description: string) {
+  loadImages(description);
 }
 
 const handleLogout = () => {
@@ -74,6 +89,7 @@ function goTo(route: string) {
       <Search
         :image-list="imageList"
         @filtered-images-updated="updateFilteredImages"
+        @search-by-description="searchByDescription"
       />
     </template>
 

@@ -27,6 +27,15 @@ public class Image {
     @Column(nullable = false)
     private String path; // Path to the image file on disk
 
+    @Column(nullable = true, length = 1000)
+    private String description;
+    
+    @Column(nullable = true)
+    private String tags;
+    
+    @Column(nullable = true)
+    private String category;
+
     @Lob
     @Column(name = "hue_saturation", nullable = false)
     private String hueSaturationHistogram;
@@ -48,6 +57,9 @@ public class Image {
         this.format = name.substring(name.lastIndexOf(".") + 1);
         this.hueSaturationHistogram = hueSaturationHistogram;
         this.rgbHistogram = rgbHistogram;
+        this.description = "";
+        this.tags = "";
+        this.category = "";
         count++;
     }
 
@@ -101,6 +113,30 @@ public class Image {
 
     public void setPath(String path) {
         this.path = path;
+    }
+    
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public String getTags() {
+        return tags;
+    }
+
+    public void setTags(String tags) {
+        this.tags = tags;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
     }
 
     public String getHueSaturationHistogram() {

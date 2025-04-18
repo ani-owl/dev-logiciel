@@ -1,27 +1,39 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, reactive } from 'vue'
 import { api } from '../http-api';
 import type { ImageType } from '../image';
 import Image from './Image.vue';
+import ImageMetadata from './ImageMetadata.vue';
 import { Carousel, Slide, Pagination } from 'vue3-carousel';
 import 'vue3-carousel/dist/carousel.css';
 
 const imageList = ref<ImageType[]>([]);
-const selectedImageIndex = ref(0); 
-api.getImageList()
-  .then((data) => {
-    imageList.value = data;
-  })
-  .catch(e => {
-    console.log(e.message);
-  });
+const filteredImageList = ref<ImageType[]>([]);
+const selectedImageIndex = ref(0);
+const showMetadata = ref(false);
+
+// Charger toutes les images au démarrage
+const loadImages = (description?: string) => {
+  api.getImageList(description)
+    .then((data) => {
+      imageList.value = data;
+      filteredImageList.value = data;
+    })
+    .catch(e => {
+      console.log(e.message);
+    });
+};
+
+// Charger les images au chargement du composant
+loadImages();
 
 const deleteImage = (id: number) => {
   api.deleteImage(id)
     .then(() => {
       imageList.value = imageList.value.filter(image => image.id !== id);
-      if (selectedImageIndex.value >= imageList.value.length) {
-        selectedImageIndex.value = Math.max(0, imageList.value.length - 1);
+      filteredImageList.value = filteredImageList.value.filter(image => image.id !== id);
+      if (selectedImageIndex.value >= filteredImageList.value.length) {
+        selectedImageIndex.value = Math.max(0, filteredImageList.value.length - 1);
       }
     })
     .catch(e => {
@@ -46,21 +58,34 @@ const downloadImage = (id: number) => {
     });
 };
 
+const toggleMetadata = () => {
+  showMetadata.value = !showMetadata.value;
+};
+
 const selectImage = (index: number) => {
   if (index < 0) {
     selectedImageIndex.value = 0;
-  } else if (index >= imageList.value.length) {
-    selectedImageIndex.value = imageList.value.length - 1;
+  } else if (index >= filteredImageList.value.length) {
+    selectedImageIndex.value = filteredImageList.value.length - 1;
   } else {
     selectedImageIndex.value = index;
+    // Fermer les métadonnées lors du changement d'image
+    showMetadata.value = false;
   }
 };
 
 const uploadImage = () => {
-  // Pour rediriger vers la page d'upload, par exemple :
-  window.location.href = '/upload';  // Assure-toi que la route "/upload" existe dans ton projet
+  window.location.href = '/upload';
 };
 
+const updateFilteredImages = (images: ImageType[]) => {
+  filteredImageList.value = images;
+  selectedImageIndex.value = 0;
+};
+
+const searchByDescription = (description: string) => {
+  loadImages(description);
+};
 </script>
 
 <template>
@@ -73,22 +98,39 @@ const uploadImage = () => {
           v-model="selectedImageIndex"
           class="carousel__slides"
         >
-          <slide v-for="(image, index) in imageList" :key="image.id" class="carousel__slide">
+          <slide v-for="(image, index) in filteredImageList" :key="image.id" class="carousel__slide">
             <div class="image-container">
               <button type="button" @click="deleteImage(image.id)" class="delete-btn">
                 ✖
               </button>
               <Image :id="image.id" class="carousel__image" />
-              <button type="button" @click="downloadImage(image.id)" class="download-btn">
-                ⬇
+              <div class="image-action-buttons">
+                <button type="button" @click="downloadImage(image.id)" class="action-btn download-btn" title="Télécharger">
+                  ⬇
+                </button>
+                <button type="button" @click="toggleMetadata" class="action-btn metadata-btn" title="Voir/Modifier les métadonnées">
+                  ℹ️
+                </button>
+              </div>
+            </div>
+            
+            <!-- Bouton séparé plus visible pour les métadonnées -->
+            <div class="metadata-button-container">
+              <button @click="toggleMetadata" class="metadata-big-btn">
+                {{ showMetadata ? 'Masquer les métadonnées' : 'Afficher/Modifier les métadonnées' }}
               </button>
             </div>
           </slide>
         </carousel>
 
+        <!-- Affichage des métadonnées -->
+        <div v-if="showMetadata && filteredImageList.length > 0" class="metadata-container">
+          <ImageMetadata :imageId="filteredImageList[selectedImageIndex].id" />
+        </div>
+
         <!-- Barre fixe avec images défilantes -->
         <ul class="carousel__thumbnails">
-          <li v-for="(image, index) in imageList" :key="image.id">
+          <li v-for="(image, index) in filteredImageList" :key="image.id">
             <label @click="selectImage(index)">
               <Image 
                 :id="image.id" 
@@ -161,23 +203,73 @@ const uploadImage = () => {
   background: red;
 }
 
-/* ⬇️ Bouton de téléchargement (en bas à droite) */
-.download-btn {
+/* Groupe de boutons en bas à droite */
+.image-action-buttons {
   position: absolute;
   bottom: 10px;
   right: 10px;
-  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  gap: 10px;
+  z-index: 10;
+}
+
+.action-btn {
+  background: rgba(0, 0, 0, 0.7);
   color: white;
   border: none;
-  padding: 5px 10px;
+  padding: 8px 12px;
   border-radius: 50%;
   font-size: 18px;
   cursor: pointer;
   transition: 0.3s;
 }
 
-.download-btn:hover {
+.action-btn:hover {
   background: black;
+  transform: scale(1.1);
+}
+
+.metadata-btn {
+  background: rgba(0, 100, 200, 0.8);
+  font-size: 20px;
+}
+
+.metadata-btn:hover {
+  background: rgb(0, 100, 200);
+}
+
+/* Conteneur pour les métadonnées */
+.metadata-container {
+  width: 100%;
+  max-width: 600px;
+  margin-top: 20px;
+  border: 2px solid #007bff;
+  border-radius: 8px;
+  padding: 15px;
+  background-color: #f8f9fa;
+}
+
+/* Bouton supplémentaire pour les métadonnées */
+.metadata-button-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 15px;
+}
+
+.metadata-big-btn {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s;
+  font-weight: bold;
+}
+
+.metadata-big-btn:hover {
+  background-color: #0056b3;
 }
 
 /* Miniatures avec défilement horizontal */
@@ -198,32 +290,26 @@ const uploadImage = () => {
   cursor: pointer;
   transition: all 300ms ease-in-out;
   border: 2px solid transparent;
-  border-radius: 5px;
-}
-
-.thumbnail-image:hover {
-  border-color: blue;
 }
 
 .selected-thumbnail {
-  border: 3px solid blue;
+  border: 2px solid #007bff;
   transform: scale(1.1);
 }
 
-/* 📤 Bouton d'upload */
 .upload-btn {
   margin-top: 20px;
-  background: #333;
+  background-color: #007bff;
   color: white;
   border: none;
-  padding: 12px 20px;
-  font-size: 16px;
-  border-radius: 8px;
+  padding: 10px 20px;
+  border-radius: 4px;
   cursor: pointer;
+  font-size: 16px;
   transition: 0.3s;
 }
 
 .upload-btn:hover {
-  background: #333;
+  background-color: #0056b3;
 }
 </style>
