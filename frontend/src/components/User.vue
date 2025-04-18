@@ -161,10 +161,7 @@ const deleteImage = async () => {
           <!-- Delete button -->
           <button @click="deleteImage" class="action-button delete-button">Delete</button>
 
-          <!-- Metadata button -->
-          <button @click="toggleMetadata" class="action-button metadata-button">
-            {{ showMetadata ? 'Masquer métadonnées' : 'Voir/Modifier métadonnées' }}
-          </button>
+          
 
           <!-- Static download button -->
           <button
@@ -182,9 +179,14 @@ const deleteImage = async () => {
         <!--<h2>{{ selectedImage.name }}</h2>-->
         <Image :id="selectedImage.id" class="modal-image" />
         
+        <!-- Metadata button -->
+        <button @click="toggleMetadata" class="action-button metadata-button">
+            {{ showMetadata ? 'Masquer métadonnées' : 'Vue/modify metadata' }}
+          </button>
+
         <!-- Affichage des métadonnées -->
         <div v-if="showMetadata && selectedImage" class="metadata-container">
-          <ImageMetadata :imageId="selectedImage.id" />
+          <ImageMetadata :imageId="selectedImage?.id ?? 0" />
         </div>
 
         <!-- Dropdown menu for descriptor -->
@@ -195,7 +197,7 @@ const deleteImage = async () => {
             @change="loadSimilarImages"
             class="filter-dropdown"
           >
-            <option value="hue">Hue</option>
+            <option value="hue">HueSat</option>
             <option value="rgb">RGB</option>
           </select>
         </div>
@@ -216,6 +218,14 @@ const deleteImage = async () => {
 
       </div>
     </div>
+      <!-- Nouvelle boîte flottante pour les métadonnées -->
+  <div v-if="showMetadata" class="metadata-overlay" @click.self="toggleMetadata">
+    <div class="metadata-modal">
+      <button @click="toggleMetadata" class="close-cross">X</button>
+      <h3>Image Metadata</h3>
+      <ImageMetadata :imageId="selectedImage?.id ?? 0" />
+    </div>
+  </div>
 </template>
 <style scoped>
 /*.user-page {
@@ -478,12 +488,12 @@ h1 {
 }
 
 .metadata-button {
-  background-color: #007bff;
+  background-color: rgb(113, 217, 252);
   color: white;
 }
 
 .metadata-button:hover {
-  background-color: #0056b3;
+  background-color: #9dc2ea;
 }
 
 .metadata-container {
@@ -492,7 +502,48 @@ h1 {
   border: 2px solid #007bff;
   border-radius: 8px;
   padding: 15px;
-  background-color: #f8f9fa;
+  background-color: #e1ecf8;
+}
+/* Nouvelle boîte flottante pour les métadonnées */
+.metadata-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  backdrop-filter: blur(5px);
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.metadata-modal {
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  width: 400px;
+  height: auto;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  position: relative;
+}
+
+.metadata-modal h3 {
+  margin-bottom: 20px;
+}
+
+.metadata-modal .close-cross {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background-color: transparent;
+  color: black;
+  border: none;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
 </style>

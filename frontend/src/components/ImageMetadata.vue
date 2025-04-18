@@ -1,13 +1,12 @@
 <template>
   <div class="image-metadata">
     <div v-if="loading" class="loading">
-      Chargement des métadonnées...
+      Loading metadata...
     </div>
     <div v-else-if="error" class="error">
       {{ error }}
     </div>
     <div v-else class="metadata-form">
-      <h3>Métadonnées de l'image</h3>
       
       <div class="form-group">
         <label for="description">Description:</label>
@@ -21,7 +20,7 @@
       </div>
       
       <div class="form-group">
-        <label for="tags">Tags (séparés par des virgules):</label>
+        <label for="tags">Tags (separated by comma):</label>
         <input 
           type="text" 
           id="tags" 
@@ -32,7 +31,7 @@
       </div>
       
       <div class="form-group">
-        <label for="category">Catégorie:</label>
+        <label for="category">Category:</label>
         <input 
           type="text" 
           id="category" 
@@ -44,14 +43,14 @@
       
       <div class="actions">
         <button v-if="!isEditing" @click="startEditing" class="btn btn-primary">
-          Modifier
+          Modify
         </button>
         <template v-else>
           <button @click="saveMetadata" class="btn btn-success" :disabled="saving">
-            {{ saving ? 'Enregistrement...' : 'Enregistrer' }}
+            {{ saving ? 'Enregistrement...' : 'Save' }}
           </button>
           <button @click="cancelEditing" class="btn btn-secondary" :disabled="saving">
-            Annuler
+            Cancel
           </button>
         </template>
       </div>
