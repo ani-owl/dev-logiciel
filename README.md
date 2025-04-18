@@ -103,7 +103,7 @@ npm install
 nstallez également la dépendance vue3-carousel :
 
 ```bash
-npm install vue3-carousel
+npm install pinia
 ```
 
 ## Installez les dépendances du serveur
@@ -129,7 +129,7 @@ mvn --projects backend spring-boot:run
 
 Cela lancera le client Vue.js et il sera accessible dans votre navigateur à l'adresse suivante :
 
-http://localhost:8081
+http://localhost:8084
 
 
 
